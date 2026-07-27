@@ -53,7 +53,7 @@ private fun AnimationPrice(price: Price) {
     LottieAnimation(
         composition = composition,
         modifier = Modifier.size(300.dp),
-        progress = progress,
+        progress = { progress },
     )
 }
 

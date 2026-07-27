@@ -1,14 +1,10 @@
-// build.gradle (Project level)
 buildscript {
     ext {
-        // Modern stable versions required for compatibility
-        compose_version = '1.6.0'
-        activity_compose_version = '1.8.2'
-        viewmodel_compose_version = '2.7.0'
-        lottie_version = "6.4.0"
+        activity_compose_version = '1.13.0'
+        lottie_version = "6.7.1"
 
-        kotlin_version = "1.9.24"
-        agp_version = "8.7.0"
+        kotlin_version = "2.4.10"
+        agp_version = "9.3.0"
     }
     repositories {
         google()
@@ -20,7 +16,6 @@ buildscript {
     }
 }
 
-// Modern task registration syntax required by Gradle 8.x/9.x
 tasks.register('clean', Delete) {
     delete rootProject.buildDir
 }

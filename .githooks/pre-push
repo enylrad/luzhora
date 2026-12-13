@@ -3,7 +3,7 @@
 # debug build.
 . "$(dirname "$0")/gradle.sh"
 echo "pre-push: tests, ktlint, lint and the debug build"
-if ! gradle testDebugUnitTest ktlintCheck lintDebug :app:assembleDebug; then
+if ! gradle testDebugUnitTest :core:tariff:test ktlintCheck lintDebug :app:assembleDebug; then
     echo "pre-push: checks failed; nothing was pushed." >&2
     exit 1
 fi

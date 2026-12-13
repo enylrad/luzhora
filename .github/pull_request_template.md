@@ -15,7 +15,7 @@ Keep it reviewable in one sitting: one topic, about 400 hand-written lines. Dele
 
 <!-- What was run and checked, and what wasn't. -->
 
-- [ ] `./gradlew.bat testDebugUnitTest`
+- [ ] `./gradlew.bat testDebugUnitTest :core:tariff:test`
 - [ ] `./gradlew.bat ktlintCheck lintDebug :app:assembleDebug`
 - [ ] Checked on emulator/device, API:
 

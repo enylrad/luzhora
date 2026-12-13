@@ -1,0 +1,46 @@
+name: Update PVPC price history
+
+on:
+  schedule:
+    # Runs daily at 20:30 UTC (21:30 CET / 22:30 CEST), after REE publishes daily PVPC prices.
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-price-history
+  cancel-in-progress: false
+
+jobs:
+  update-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout scripts from develop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          path: repo
+
+      - name: Checkout data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: data-branch
+
+      - name: Run incremental PVPC history update
+        run: python3 repo/scripts/update-price-history.py --out-dir data-branch
+
+      - name: Commit and push if updated
+        working-directory: data-branch
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add history-pcb.json history-cym.json
+            git commit -m "chore(data): update PVPC price history ($(date -u +%Y-%m-%d))"
+            git push origin data
+          else
+            echo "No new PVPC days to commit."
+          fi

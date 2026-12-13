@@ -26,7 +26,7 @@ class PriceForegroundService : Service() {
             val canPostNotifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(
                     this@PriceForegroundService,
-                    Manifest.permission.POST_NOTIFICATIONS
+                    Manifest.permission.POST_NOTIFICATIONS,
                 ) == PackageManager.PERMISSION_GRANTED
             if (canPostNotifications) {
                 val price = getPrice()

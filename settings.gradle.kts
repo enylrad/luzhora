@@ -34,5 +34,6 @@ include(":core:preferences")
 include(":core:prices")
 include(":core:tariff")
 
+include(":feature:history")
 include(":feature:home")
 include(":feature:settings")

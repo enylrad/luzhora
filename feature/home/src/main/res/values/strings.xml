@@ -1,5 +1,4 @@
 <resources>
-    <string name="home_title" translatable="false">Luzhora</string>
     <string name="home_open_settings">Settings</string>
     <string name="home_refresh">Refresh prices</string>
     <string name="home_loading_price">Loading PVPC price…</string>

@@ -17,6 +17,7 @@ class LocalizationTest {
             File(repoRoot, "app/src/main/res"),
             File(repoRoot, "core/designsystem/src/main/res"),
             File(repoRoot, "core/notifications/src/main/res"),
+            File(repoRoot, "feature/history/src/main/res"),
             File(repoRoot, "feature/home/src/main/res"),
             File(repoRoot, "feature/settings/src/main/res"),
         )

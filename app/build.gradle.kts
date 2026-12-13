@@ -79,6 +79,7 @@ dependencies {
     implementation(projects.core.preferences)
     implementation(projects.core.prices)
     implementation(projects.core.tariff)
+    implementation(projects.feature.history)
     implementation(projects.feature.home)
     implementation(projects.feature.settings)
 

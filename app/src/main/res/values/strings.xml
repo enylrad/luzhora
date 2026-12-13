@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">Luzhora</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_history">History</string>
 </resources>

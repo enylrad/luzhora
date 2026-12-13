@@ -1,52 +1,76 @@
 package es.enylrad.luzhora.feature.home
 
-import androidx.annotation.RawRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.Card
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material.TextButton
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
+import es.enylrad.luzhora.core.designsystem.TariffHighColor
+import es.enylrad.luzhora.core.designsystem.TariffLowColor
+import es.enylrad.luzhora.core.designsystem.TariffMediumColor
+import es.enylrad.luzhora.core.designsystem.TariffOrb
+import es.enylrad.luzhora.core.designsystem.accentColor
 import es.enylrad.luzhora.core.designsystem.labelRes
 import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
+import es.enylrad.luzhora.core.prices.DailyPrices
+import es.enylrad.luzhora.core.prices.HourlyPrice
 import es.enylrad.luzhora.core.tariff.TariffPeriod
+import java.util.Calendar
 
 @Composable
 fun HomeRoute(
     viewModel: HomeViewModel,
     onOpenSettings: () -> Unit = {},
 ) {
+    val state by viewModel.uiState.collectAsState()
     HomeScreen(
-        period = viewModel.currentPeriod.value,
+        state = state,
+        onRefresh = viewModel::refreshPrices,
+        onSelectHour = viewModel::selectHour,
         onOpenSettings = onOpenSettings,
     )
 }
 
 @Composable
 fun HomeScreen(
-    period: TariffPeriod,
+    state: HomeUiState,
+    onRefresh: () -> Unit = {},
+    onSelectHour: (Int) -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
     Scaffold(
@@ -55,6 +79,12 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.home_title)) },
                 actions = {
+                    IconButton(onClick = onRefresh) {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = stringResource(R.string.home_refresh),
+                        )
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(
                             imageVector = Icons.Filled.Settings,
@@ -69,54 +99,371 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(all = ScreenPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                .verticalScroll(rememberScrollState())
+                .padding(ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(CardSpacing),
         ) {
+            HeroTariffCard(state = state, onRefresh = onRefresh)
+
+            state.bestUpcomingHour?.let { best ->
+                BestUpcomingCard(bestUpcomingHour = best)
+            }
+
+            state.dailyPrices?.let { daily ->
+                TodayChartCard(
+                    state = state,
+                    dailyPrices = daily,
+                    onSelectHour = onSelectHour,
+                )
+                DailySummaryRow(state = state)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroTariffCard(
+    state: HomeUiState,
+    onRefresh: () -> Unit,
+) {
+    val accent = state.period.accentColor()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardElevation,
+        shape = RoundedCornerShape(CardCornerRadius),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(HeroPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            TariffOrb(period = state.period)
+
+            Spacer(modifier = Modifier.height(HeroElementSpacing))
+
             Text(
-                text = stringResource(period.labelRes()),
-                style = TextStyle(fontSize = TitleFontSize),
+                text = stringResource(state.period.labelRes()),
+                style = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold),
+                color = accent,
             )
-            TariffAnimation(period)
+
+            Spacer(modifier = Modifier.height(SmallSpacing))
+
+            when {
+                state.currentHourlyPrice != null -> {
+                    Text(
+                        text = formatEurPerKwh(state.currentHourlyPrice!!.priceEurPerKwh),
+                        style = MaterialTheme.typography.h4.copy(fontWeight = FontWeight.Bold),
+                    )
+                    Text(
+                        text = "${formatHourSlot(state.currentHour)} · ${state.zone.code}",
+                        style = MaterialTheme.typography.caption,
+                        color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                    )
+                }
+
+                state.isLoading -> {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SmallSpacing),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(LoadingIndicatorSize),
+                            strokeWidth = LoadingStrokeWidth,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_loading_price),
+                            style = MaterialTheme.typography.body2,
+                        )
+                    }
+                }
+
+                state.hasError -> {
+                    Text(
+                        text = stringResource(R.string.home_price_unavailable),
+                        style = MaterialTheme.typography.body2,
+                        color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                        textAlign = TextAlign.Center,
+                    )
+                    TextButton(onClick = onRefresh) {
+                        Text(text = stringResource(R.string.home_retry))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(HeroElementSpacing))
+
+            AdvicePill(advice = state.advice)
+
+            Spacer(modifier = Modifier.height(HeroElementSpacing))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SmallSpacing),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(NextChangeIconSize),
+                    tint = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                )
+                Text(
+                    text = stringResource(
+                        R.string.home_next_change,
+                        stringResource(state.nextPeriod.labelRes()),
+                        state.nextChangeHourText,
+                        state.nextChangeCountdownText,
+                    ),
+                    style = MaterialTheme.typography.caption,
+                    color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdvicePill(advice: PriceAdvice) {
+    val (labelRes, pillColor) = when (advice) {
+        PriceAdvice.GOOD -> R.string.home_advice_good to TariffLowColor
+        PriceAdvice.AVERAGE -> R.string.home_advice_average to TariffMediumColor
+        PriceAdvice.EXPENSIVE -> R.string.home_advice_expensive to TariffHighColor
+    }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(PillCornerRadius))
+            .background(pillColor.copy(alpha = PILL_BACKGROUND_ALPHA))
+            .padding(horizontal = PillHorizontalPadding, vertical = PillVerticalPadding),
+    ) {
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+            color = pillColor,
+        )
+    }
+}
+
+@Composable
+private fun BestUpcomingCard(bestUpcomingHour: HourlyPrice) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardElevation,
+        shape = RoundedCornerShape(CardCornerRadius),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(CardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_best_upcoming_title),
+                    style = MaterialTheme.typography.caption,
+                    color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                )
+                Text(
+                    text = formatHourSlot(bestUpcomingHour.hour),
+                    style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
             Text(
-                text = stringResource(id = R.string.animated_by_s, ANIMATION_AUTHOR),
-                style = TextStyle(fontSize = AttributionFontSize, fontStyle = FontStyle.Italic),
+                text = formatEurPerKwh(bestUpcomingHour.priceEurPerKwh),
+                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.Bold),
+                color = TariffLowColor,
             )
         }
     }
 }
 
 @Composable
-private fun TariffAnimation(period: TariffPeriod) {
-    val composition by rememberLottieComposition(spec = LottieCompositionSpec.RawRes(period.lottieRes()))
-    val progress by animateLottieCompositionAsState(
-        composition = composition,
-        iterations = LottieConstants.IterateForever,
-    )
-    LottieAnimation(
-        composition = composition,
-        modifier = Modifier.size(AnimationSize),
-        progress = { progress },
-    )
+private fun TodayChartCard(
+    state: HomeUiState,
+    dailyPrices: DailyPrices,
+    onSelectHour: (Int) -> Unit,
+) {
+    val inspected = state.inspectedHourlyPrice
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardElevation,
+        shape = RoundedCornerShape(CardCornerRadius),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(CardPadding),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.home_today_chart_title),
+                    style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                )
+                if (inspected != null) {
+                    Text(
+                        text = "${formatShortHour(inspected.hour)} · ${formatEurPerKwh(inspected.priceEurPerKwh)}",
+                        style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colors.primary,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(ChartTopSpacing))
+            TodayPriceChart(
+                hours = dailyPrices.hours,
+                dayOfWeek = state.dayOfWeek,
+                currentHour = state.currentHour,
+                selectedHour = state.selectedHour,
+                averagePrice = state.averagePriceEurPerKwh,
+                onSelectHour = onSelectHour,
+            )
+        }
+    }
 }
 
-@RawRes
-private fun TariffPeriod.lottieRes(): Int = when (this) {
-    TariffPeriod.HIGH -> R.raw.lottie_high
-    TariffPeriod.MEDIUM -> R.raw.lottie_medium
-    TariffPeriod.LOW -> R.raw.lottie_low
+@Composable
+private fun DailySummaryRow(state: HomeUiState) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SummaryCardSpacing),
+    ) {
+        state.cheapestHour?.let { minHour ->
+            SummaryMetricCard(
+                label = stringResource(R.string.home_summary_min),
+                value = formatEurPerKwh(minHour.priceEurPerKwh),
+                subtitle = formatShortHour(minHour.hour),
+                accent = TariffLowColor,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        state.averagePriceEurPerKwh?.let { avg ->
+            SummaryMetricCard(
+                label = stringResource(R.string.home_summary_avg),
+                value = formatEurPerKwh(avg),
+                subtitle = stringResource(R.string.home_summary_today),
+                accent = MaterialTheme.colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        state.mostExpensiveHour?.let { maxHour ->
+            SummaryMetricCard(
+                label = stringResource(R.string.home_summary_max),
+                value = formatEurPerKwh(maxHour.priceEurPerKwh),
+                subtitle = formatShortHour(maxHour.hour),
+                accent = TariffHighColor,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SummaryMetricCard(
+    label: String,
+    value: String,
+    subtitle: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        elevation = CardElevation,
+        shape = RoundedCornerShape(CardCornerRadius),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SummaryCardPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.caption,
+                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+            )
+            Spacer(modifier = Modifier.height(SmallSpacing))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.subtitle2.copy(fontWeight = FontWeight.Bold),
+                color = accent,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.caption,
+                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+            )
+        }
+    }
 }
 
 @PreviewLightDark
 @Composable
-private fun HomeScreenPreview() {
+private fun HomeScreenLoadedPreview() {
+    val sampleHours = (0..23).map { hour ->
+        val price = when (hour) {
+            in 0..7 -> 0.115 + hour * 0.004
+            in 10..13, in 18..21 -> 0.245 + (hour % 4) * 0.018
+            else -> 0.165 + (hour % 3) * 0.012
+        }
+        HourlyPrice(hour = hour, priceEurPerKwh = price)
+    }
     LuzhoraTheme {
-        HomeScreen(TariffPeriod.LOW)
+        HomeScreen(
+            state = HomeUiState(
+                period = TariffPeriod.HIGH,
+                currentHour = 19,
+                dayOfWeek = Calendar.MONDAY,
+                nextPeriod = TariffPeriod.MEDIUM,
+                nextChangeHourText = "22:00",
+                nextChangeCountdownText = "2h 15m",
+                dailyPrices = DailyPrices("2026-12-14", "PCB", sampleHours),
+                isLoading = false,
+            ),
+        )
     }
 }
 
-private const val ANIMATION_AUTHOR = "Waalled Hasmi"
-private val ScreenPadding = 20.dp
-private val AnimationSize = 300.dp
-private val TitleFontSize = 25.sp
-private val AttributionFontSize = 12.sp
+@PreviewLightDark
+@Composable
+private fun HomeScreenOfflinePreview() {
+    LuzhoraTheme {
+        HomeScreen(
+            state = HomeUiState(
+                period = TariffPeriod.LOW,
+                currentHour = 12,
+                dayOfWeek = Calendar.SUNDAY,
+                nextPeriod = TariffPeriod.MEDIUM,
+                nextChangeHourText = "08:00",
+                nextChangeCountdownText = "19h 30m",
+                dailyPrices = null,
+                isLoading = false,
+                hasError = true,
+            ),
+        )
+    }
+}
+
+private val ScreenPadding = 16.dp
+private val CardSpacing = 12.dp
+private val CardPadding = 16.dp
+private val HeroPadding = 20.dp
+private val HeroElementSpacing = 12.dp
+private val SmallSpacing = 4.dp
+private val ChartTopSpacing = 12.dp
+private val SummaryCardSpacing = 8.dp
+private val SummaryCardPadding = 12.dp
+private val CardCornerRadius = 16.dp
+private val CardElevation = 2.dp
+private val PillCornerRadius = 50.dp
+private val PillHorizontalPadding = 12.dp
+private val PillVerticalPadding = 6.dp
+private val LoadingIndicatorSize = 18.dp
+private val LoadingStrokeWidth = 2.dp
+private val NextChangeIconSize = 16.dp
+private const val SECONDARY_TEXT_ALPHA = 0.70f
+private const val PILL_BACKGROUND_ALPHA = 0.15f

@@ -7,5 +7,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.lottie.compose)
+    implementation(projects.core.preferences)
+    implementation(projects.core.prices)
 }

@@ -1,5 +1,18 @@
 <resources>
     <string name="home_title" translatable="false">Luzhora</string>
     <string name="home_open_settings">Settings</string>
-    <string name="animated_by_s">Animation by %s</string>
+    <string name="home_refresh">Refresh prices</string>
+    <string name="home_loading_price">Loading PVPC price…</string>
+    <string name="home_price_unavailable">Live price unavailable offline</string>
+    <string name="home_retry">Retry</string>
+    <string name="home_advice_good">Good time to use power</string>
+    <string name="home_advice_average">Average price</string>
+    <string name="home_advice_expensive">Avoid heavy appliances</string>
+    <string name="home_next_change">Next: %1$s at %2$s (in %3$s)</string>
+    <string name="home_best_upcoming_title">Best upcoming hour today</string>
+    <string name="home_today_chart_title">Today\'s prices (24h)</string>
+    <string name="home_summary_min">Cheapest</string>
+    <string name="home_summary_avg">Average</string>
+    <string name="home_summary_max">Highest</string>
+    <string name="home_summary_today">Today</string>
 </resources>

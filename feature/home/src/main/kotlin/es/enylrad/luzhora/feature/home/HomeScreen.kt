@@ -7,8 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material.TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,17 +34,40 @@ import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
 import es.enylrad.luzhora.core.tariff.TariffPeriod
 
 @Composable
-fun HomeRoute(viewModel: HomeViewModel) {
-    HomeScreen(period = viewModel.currentPeriod.value)
+fun HomeRoute(
+    viewModel: HomeViewModel,
+    onOpenSettings: () -> Unit = {},
+) {
+    HomeScreen(
+        period = viewModel.currentPeriod.value,
+        onOpenSettings = onOpenSettings,
+    )
 }
 
 @Composable
-fun HomeScreen(period: TariffPeriod) {
-    Scaffold { paddingValues ->
+fun HomeScreen(
+    period: TariffPeriod,
+    onOpenSettings: () -> Unit = {},
+) {
+    Scaffold(
+        modifier = Modifier.systemBarsPadding(),
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.home_title)) },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = stringResource(R.string.home_open_settings),
+                        )
+                    }
+                },
+            )
+        },
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
                 .padding(paddingValues)
                 .padding(all = ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally,

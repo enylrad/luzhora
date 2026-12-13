@@ -43,6 +43,7 @@ class PriceForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!hasNotificationPermission()) {
+            cancelScheduledRefresh(this)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -101,17 +102,34 @@ class PriceForegroundService : Service() {
     private fun scheduleNextRefresh() {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAtMillis = nextTariffChangeMillis()
-        val pendingIntent = PendingIntent.getBroadcast(
-            this,
-            REQUEST_CODE_REFRESH,
-            Intent(this, PriceBroadcastReceiver::class.java).setAction(ACTION_REFRESH_TARIFF),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, triggerAtMillis, pendingIntent)
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, triggerAtMillis, refreshPendingIntent(this))
     }
 
     companion object {
         const val ACTION_REFRESH_TARIFF = "es.enylrad.luzhora.action.REFRESH_TARIFF"
         private const val REQUEST_CODE_REFRESH = 101
+
+        fun start(context: Context) {
+            val intent = Intent(context, PriceForegroundService::class.java)
+            ContextCompat.startForegroundService(context, intent)
+        }
+
+        fun stop(context: Context) {
+            cancelScheduledRefresh(context)
+            context.stopService(Intent(context, PriceForegroundService::class.java))
+        }
+
+        private fun cancelScheduledRefresh(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.cancel(refreshPendingIntent(context))
+        }
+
+        private fun refreshPendingIntent(context: Context): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                REQUEST_CODE_REFRESH,
+                Intent(context, PriceBroadcastReceiver::class.java).setAction(ACTION_REFRESH_TARIFF),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
     }
 }

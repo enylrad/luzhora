@@ -1,3 +1,5 @@
 <resources>
+    <string name="home_title" translatable="false">Luzhora</string>
+    <string name="home_open_settings">Settings</string>
     <string name="animated_by_s">Animation by %s</string>
 </resources>

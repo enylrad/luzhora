@@ -1,3 +1,4 @@
 <resources>
+    <string name="home_open_settings">Configuració</string>
     <string name="animated_by_s">Animació feta per %s</string>
 </resources>

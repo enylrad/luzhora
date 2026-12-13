@@ -1,0 +1,32 @@
+<resources>
+    <string name="history_title">Historial de precios</string>
+    <string name="history_refresh">Actualizar historial</string>
+    <string name="history_open_settings">Ajustes</string>
+    <string name="history_range_7d">7D</string>
+    <string name="history_range_30d">30D</string>
+    <string name="history_range_12m">12M</string>
+    <string name="history_range_all">Años</string>
+    <string name="history_error_offline">Historial no disponible sin conexión</string>
+    <string name="history_retry">Reintentar</string>
+    <string name="history_trends_title">¿Pagas más o menos?</string>
+    <string name="history_trend_today_vs_30d">Hoy vs últimos 30 días</string>
+    <string name="history_trend_month_vs_last">Este mes vs mes anterior</string>
+    <string name="history_trend_year_vs_last">Este año vs año anterior</string>
+    <string name="history_evolution_title">Evolución (%1$s)</string>
+    <string name="history_range_average">Media del periodo: %1$s</string>
+    <string name="history_cheapest_month">Mes más barato</string>
+    <string name="history_expensive_month">Mes más caro</string>
+    <string name="history_yearly_title">Media anual (2021–2026)</string>
+    <string name="history_tariff_averages_title">Media por franja horaria</string>
+    <string name="history_tariff_low">Valle</string>
+    <string name="history_tariff_medium">Llana</string>
+    <string name="history_tariff_high">Punta</string>
+    <string name="history_weekday_title">Media por día de la semana (€/kWh)</string>
+    <string name="weekday_mon">Lun</string>
+    <string name="weekday_tue">Mar</string>
+    <string name="weekday_wed">Mié</string>
+    <string name="weekday_thu">Jue</string>
+    <string name="weekday_fri">Vie</string>
+    <string name="weekday_sat">Sáb</string>
+    <string name="weekday_sun">Dom</string>
+</resources>

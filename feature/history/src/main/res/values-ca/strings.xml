@@ -1,0 +1,32 @@
+<resources>
+    <string name="history_title">Historial de preus</string>
+    <string name="history_refresh">Actualitzar historial</string>
+    <string name="history_open_settings">Configuració</string>
+    <string name="history_range_7d">7D</string>
+    <string name="history_range_30d">30D</string>
+    <string name="history_range_12m">12M</string>
+    <string name="history_range_all">Anys</string>
+    <string name="history_error_offline">Historial no disponible sense connexió</string>
+    <string name="history_retry">Tornar a provar</string>
+    <string name="history_trends_title">Pagues més o menys?</string>
+    <string name="history_trend_today_vs_30d">Avui vs últims 30 dies</string>
+    <string name="history_trend_month_vs_last">Aquest mes vs mes anterior</string>
+    <string name="history_trend_year_vs_last">Aquest any vs any anterior</string>
+    <string name="history_evolution_title">Evolució (%1$s)</string>
+    <string name="history_range_average">Mitjana del període: %1$s</string>
+    <string name="history_cheapest_month">Mes més barat</string>
+    <string name="history_expensive_month">Mes més car</string>
+    <string name="history_yearly_title">Mitjana anual (2021–2026)</string>
+    <string name="history_tariff_averages_title">Mitjana per franja horària</string>
+    <string name="history_tariff_low">Vall</string>
+    <string name="history_tariff_medium">Plana</string>
+    <string name="history_tariff_high">Punta</string>
+    <string name="history_weekday_title">Mitjana per dia de la setmana (€/kWh)</string>
+    <string name="weekday_mon">Dl</string>
+    <string name="weekday_tue">Dt</string>
+    <string name="weekday_wed">Dc</string>
+    <string name="weekday_thu">Dj</string>
+    <string name="weekday_fri">Dv</string>
+    <string name="weekday_sat">Ds</string>
+    <string name="weekday_sun">Dg</string>
+</resources>

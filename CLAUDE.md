@@ -147,6 +147,7 @@ core/notifications   Notification channel, builder, PriceForegroundService, Pric
 core/preferences     DataStore user preferences (notifications toggle, tariff zone PCB/CYM, theme).
 core/prices          Official ESIOS Archive 70 PVPC price client, parser, daily cache, and repository.
 core/tariff          Pure Kotlin JVM (no Android): TariffPeriod and TariffCalculator with unit tests.
+feature/history      HistoryRoute, HistoryScreen, HistoryViewModel, and 2021–2026 evolution chart/stats.
 feature/home         HomeRoute, HomeScreen, HomeViewModel, and interactive 24h TodayPriceChart.
 feature/settings     SettingsScreen (notification toggle, tariff zone, theme, language, about).
 ```

@@ -2,59 +2,129 @@ package es.enylrad.luzhora.ui
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import es.enylrad.luzhora.BuildConfig
 import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
 import es.enylrad.luzhora.core.notifications.PriceForegroundService
+import es.enylrad.luzhora.core.notifications.hasNotificationPermission
+import es.enylrad.luzhora.core.preferences.ThemeMode
+import es.enylrad.luzhora.core.preferences.UserPreferences
+import es.enylrad.luzhora.core.preferences.UserPreferencesRepository
 import es.enylrad.luzhora.feature.home.HomeRoute
 import es.enylrad.luzhora.feature.home.HomeViewModel
+import es.enylrad.luzhora.feature.settings.SettingsScreen
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private val homeViewModel by viewModels<HomeViewModel>()
+    private lateinit var preferencesRepository: UserPreferencesRepository
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
-        if (isGranted) {
-            startPriceService()
+        lifecycleScope.launch {
+            preferencesRepository.setNotificationsEnabled(isGranted)
+            if (isGranted) {
+                PriceForegroundService.start(this@MainActivity)
+            } else {
+                PriceForegroundService.stop(this@MainActivity)
+            }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        preferencesRepository = UserPreferencesRepository(this)
         enableEdgeToEdge()
         setContent {
-            LuzhoraTheme {
-                HomeRoute(homeViewModel)
+            val preferences by preferencesRepository.preferences.collectAsState(initial = UserPreferences())
+            var showSettings by rememberSaveable { mutableStateOf(false) }
+
+            val darkTheme = when (preferences.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            LuzhoraTheme(darkTheme = darkTheme) {
+                if (showSettings) {
+                    BackHandler { showSettings = false }
+                    SettingsScreen(
+                        preferences = preferences,
+                        appVersion = BuildConfig.VERSION_NAME,
+                        onBackClick = { showSettings = false },
+                        onNotificationsChanged = ::handleNotificationsToggle,
+                        onTariffZoneChanged = { zone ->
+                            lifecycleScope.launch { preferencesRepository.setTariffZone(zone) }
+                        },
+                        onThemeModeChanged = { mode ->
+                            lifecycleScope.launch { preferencesRepository.setThemeMode(mode) }
+                        },
+                        onLanguageClick = ::openAppLanguageSettings,
+                    )
+                } else {
+                    HomeRoute(
+                        viewModel = homeViewModel,
+                        onOpenSettings = { showSettings = true },
+                    )
+                }
             }
         }
-        requestNotificationPermission()
+        syncNotificationServiceOnLaunch()
     }
 
-    private fun requestNotificationPermission() {
+    private fun syncNotificationServiceOnLaunch() {
+        lifecycleScope.launch {
+            if (!preferencesRepository.isNotificationsEnabled()) return@launch
+            if (hasNotificationPermission()) {
+                PriceForegroundService.start(this@MainActivity)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun handleNotificationsToggle(enabled: Boolean) {
+        if (!enabled) {
+            lifecycleScope.launch {
+                preferencesRepository.setNotificationsEnabled(false)
+                PriceForegroundService.stop(this@MainActivity)
+            }
+            return
+        }
+        if (hasNotificationPermission()) {
+            lifecycleScope.launch {
+                preferencesRepository.setNotificationsEnabled(true)
+                PriceForegroundService.start(this@MainActivity)
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun openAppLanguageSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            when {
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED -> startPriceService()
-
-                else -> requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            val intent = Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
             }
-        } else {
-            startPriceService()
-        }
-    }
-
-    private fun startPriceService() {
-        Intent(this, PriceForegroundService::class.java).also { intent ->
-            ContextCompat.startForegroundService(this, intent)
+            startActivity(intent)
         }
     }
 

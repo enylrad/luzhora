@@ -30,6 +30,8 @@ include(":app")
 
 include(":core:designsystem")
 include(":core:notifications")
+include(":core:preferences")
 include(":core:tariff")
 
 include(":feature:home")
+include(":feature:settings")

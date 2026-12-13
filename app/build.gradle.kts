@@ -9,7 +9,7 @@ android {
     defaultConfig {
         applicationId = "es.enylrad.luzhora"
         versionCode = 5
-        versionName = "1.1.0"
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -38,6 +38,10 @@ android {
             )
         }
     }
+    buildFeatures {
+        buildConfig = true
+    }
+
     androidResources {
         generateLocaleConfig = true
         localeFilters += listOf("en", "es", "ca")
@@ -52,8 +56,10 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.notifications)
+    implementation(projects.core.preferences)
     implementation(projects.core.tariff)
     implementation(projects.feature.home)
+    implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

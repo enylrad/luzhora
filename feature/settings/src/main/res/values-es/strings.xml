@@ -1,0 +1,19 @@
+<resources>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_back">Volver</string>
+    <string name="settings_section_notifications">Notificaciones</string>
+    <string name="settings_persistent_notification">Notificación persistente</string>
+    <string name="settings_persistent_notification_summary">Mantener visible la tarifa eléctrica actual en la barra de notificaciones</string>
+    <string name="settings_section_tariff_zone">Zona tarifaria</string>
+    <string name="settings_zone_pcb">Península, Baleares y Canarias (PCB)</string>
+    <string name="settings_zone_cym">Ceuta y Melilla (CYM)</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_theme_system">Predeterminado del sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_summary">Abrir los ajustes de idioma de Android para esta app</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_data_source">Datos oficiales PVPC de Red Eléctrica de España (ESIOS)</string>
+</resources>

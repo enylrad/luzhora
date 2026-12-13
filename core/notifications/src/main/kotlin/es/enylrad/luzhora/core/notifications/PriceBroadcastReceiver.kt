@@ -4,7 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.content.ContextCompat
+import es.enylrad.luzhora.core.preferences.UserPreferencesRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class PriceBroadcastReceiver : BroadcastReceiver() {
 
@@ -14,13 +17,19 @@ class PriceBroadcastReceiver : BroadcastReceiver() {
         if (action !in HANDLED_ACTIONS) return
         if (!context.hasNotificationPermission()) return
 
-        val serviceIntent = Intent(context, PriceForegroundService::class.java)
-        try {
-            ContextCompat.startForegroundService(context, serviceIntent)
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Unable to start PriceForegroundService for action $action", e)
-        } catch (e: SecurityException) {
-            Log.w(TAG, "Missing permission to start PriceForegroundService for action $action", e)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                if (!UserPreferencesRepository(appContext).isNotificationsEnabled()) return@launch
+                PriceForegroundService.start(appContext)
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "Unable to start PriceForegroundService for action $action", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Missing permission to start PriceForegroundService for action $action", e)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 

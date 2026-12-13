@@ -9,4 +9,6 @@ android {
 dependencies {
     implementation(projects.core.preferences)
     implementation(projects.core.prices)
+
+    testImplementation(libs.junit)
 }

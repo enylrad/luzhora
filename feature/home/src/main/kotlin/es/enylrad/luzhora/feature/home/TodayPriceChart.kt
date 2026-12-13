@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,10 +19,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.luzhora.core.designsystem.accentColor
+import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
 import es.enylrad.luzhora.core.prices.HourlyPrice
 import es.enylrad.luzhora.core.tariff.getTariffPeriod
+import java.util.Calendar
 
 @Composable
 internal fun TodayPriceChart(
@@ -103,8 +108,35 @@ internal fun TodayPriceChart(
     }
 }
 
+@PreviewLightDark
+@Composable
+private fun TodayPriceChartPreview() {
+    val sampleHours = (0..23).map { hour ->
+        val price = when (hour) {
+            in 0..7 -> 0.11 + hour * 0.004
+            in 10..13, in 18..21 -> 0.24 + (hour % 4) * 0.015
+            else -> 0.16 + (hour % 3) * 0.010
+        }
+        HourlyPrice(hour = hour, priceEurPerKwh = price)
+    }
+    LuzhoraTheme(dynamicColor = false) {
+        Surface {
+            TodayPriceChart(
+                hours = sampleHours,
+                dayOfWeek = Calendar.MONDAY,
+                currentHour = 19,
+                selectedHour = null,
+                averagePrice = 0.175,
+                onSelectHour = {},
+                modifier = Modifier.padding(PreviewPadding),
+            )
+        }
+    }
+}
+
 private val ChartHeight = 124.dp
 private val AxisTopSpacing = 6.dp
+private val PreviewPadding = 16.dp
 private const val MIN_SCALE_PRICE = 0.05
 private const val BAR_WIDTH_RATIO = 0.68f
 private const val MIN_BAR_WIDTH_PX = 4f

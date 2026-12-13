@@ -707,6 +707,21 @@ private fun HistoryScreenPreview() {
     }
 }
 
+@PreviewLightDark
+@Composable
+private fun HistoryScreenOfflinePreview() {
+    LuzhoraTheme(dynamicColor = false) {
+        HistoryScreen(
+            state = HistoryUiState(
+                selectedRange = HistoryRange.LAST_30_DAYS,
+                stats = null,
+                isLoading = false,
+                hasError = true,
+            ),
+        )
+    }
+}
+
 private val ScreenPadding = 16.dp
 private val CardSpacing = 12.dp
 private val CardPadding = 16.dp

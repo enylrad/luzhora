@@ -43,7 +43,7 @@ body:
       options:
         - English
         - Spanish
-        - Valencian
+        - Catalan
   - type: textarea
     id: screenshots
     attributes:

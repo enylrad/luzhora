@@ -38,6 +38,15 @@ android {
             )
         }
     }
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "es", "ca")
+    }
+
+    testOptions {
+        // LocalizationTest reads every module's resource files; never serve it from cache.
+        unitTests.all { it.outputs.upToDateWhen { false } }
+    }
 }
 
 dependencies {

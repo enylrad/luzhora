@@ -1,5 +1,5 @@
 <resources>
-    <string name="service_name">Servicio de tarifa eléctrica</string>
-    <string name="service_price">Servicio que se encarga de actualizar el estado de la tarifa eléctrica</string>
-    <string name="fgs_special_use_description">Muestra una notificación persistente con la tarifa eléctrica actual y la actualiza automáticamente cada hora</string>
+    <string name="service_name">Electricity tariff service</string>
+    <string name="service_price">Service that updates the current electricity tariff status</string>
+    <string name="fgs_special_use_description" translatable="false">Shows a persistent notification with the current electricity tariff and updates it automatically every hour</string>
 </resources>

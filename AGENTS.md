@@ -13,6 +13,6 @@ The essentials:
 - Pull requests are reviewable in one sitting (one topic, about 400 hand-written lines) and fill in
   the template. The owner approves and merges every pull request; AI assistants never do.
 - User-visible text goes to string resources in English (`values`), Spanish (`values-es`) and
-  Valencian (`values-ca`).
+  Catalan (`values-ca`).
 - Keep `compileSdk` and `targetSdk` on the latest stable integer API level without subversions.
 - Ask the owner before publishing a release.

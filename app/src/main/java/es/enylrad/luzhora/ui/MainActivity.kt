@@ -26,6 +26,7 @@ import es.enylrad.luzhora.core.notifications.hasNotificationPermission
 import es.enylrad.luzhora.core.preferences.ThemeMode
 import es.enylrad.luzhora.core.preferences.UserPreferences
 import es.enylrad.luzhora.core.preferences.UserPreferencesRepository
+import es.enylrad.luzhora.core.prices.PriceRepository
 import es.enylrad.luzhora.feature.home.HomeRoute
 import es.enylrad.luzhora.feature.home.HomeViewModel
 import es.enylrad.luzhora.feature.settings.SettingsScreen
@@ -33,8 +34,11 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
-    private val homeViewModel by viewModels<HomeViewModel>()
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private val preferencesRepository by lazy { UserPreferencesRepository(this) }
+    private val priceRepository by lazy { PriceRepository(this) }
+    private val homeViewModel by viewModels<HomeViewModel> {
+        HomeViewModel.factory(priceRepository, preferencesRepository)
+    }
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -51,7 +55,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        preferencesRepository = UserPreferencesRepository(this)
         enableEdgeToEdge()
         setContent {
             val preferences by preferencesRepository.preferences.collectAsState(initial = UserPreferences())

@@ -19,6 +19,3 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
-
-# Referenced by okio (transitive dependency of lottie-compose)
--dontwarn javax.annotation.Nullable

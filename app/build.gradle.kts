@@ -57,6 +57,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.notifications)
     implementation(projects.core.preferences)
+    implementation(projects.core.prices)
     implementation(projects.core.tariff)
     implementation(projects.feature.home)
     implementation(projects.feature.settings)

@@ -23,3 +23,11 @@ data class PriceHistoryDataset(
     val updatedAt: String,
     val days: List<DailyPriceSummary>,
 )
+
+/** Lightweight index listing the available yearly history partitions for a zone. */
+@Serializable
+data class PriceHistoryIndex(
+    val zone: String,
+    val updatedAt: String,
+    val years: List<Int>,
+)

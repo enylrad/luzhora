@@ -20,10 +20,12 @@ import es.enylrad.luzhora.ui.theme.LuzhoraTheme
 
 @Composable
 fun MainBody(price: Price) {
-    Scaffold {
+    Scaffold { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
+                .padding(paddingValues)
                 .padding(all = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

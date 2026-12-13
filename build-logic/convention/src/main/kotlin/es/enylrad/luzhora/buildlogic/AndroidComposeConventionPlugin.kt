@@ -18,7 +18,7 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             add("implementation", libs.lib("androidx-compose-animation"))
             add("implementation", libs.lib("androidx-compose-foundation"))
             add("implementation", libs.lib("androidx-compose-foundation-layout"))
-            add("implementation", libs.lib("androidx-compose-material"))
+            add("implementation", libs.lib("androidx-compose-material3"))
             add("implementation", libs.lib("androidx-compose-material-icons-extended"))
             add("implementation", libs.lib("androidx-compose-runtime"))
             add("implementation", libs.lib("androidx-compose-ui"))

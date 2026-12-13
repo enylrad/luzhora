@@ -8,7 +8,7 @@
     <string name="settings_zone_pcb">Península, Balears i Canàries (PCB)</string>
     <string name="settings_zone_cym">Ceuta i Melilla (CYM)</string>
     <string name="settings_section_appearance">Aparença</string>
-    <string name="settings_theme_system">Predeterminat del sistema</string>
+    <string name="settings_theme_system">Sistema</string>
     <string name="settings_theme_light">Clar</string>
     <string name="settings_theme_dark">Fosc</string>
     <string name="settings_language">Idioma</string>

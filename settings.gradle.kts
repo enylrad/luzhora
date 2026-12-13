@@ -31,6 +31,7 @@ include(":app")
 include(":core:designsystem")
 include(":core:notifications")
 include(":core:preferences")
+include(":core:prices")
 include(":core:tariff")
 
 include(":feature:home")

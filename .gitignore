@@ -265,4 +265,6 @@ fabric.properties
 # End of https://www.toptal.com/developers/gitignore/api/macos,linux,windows,androidstudio,android
 
 key.properties
+keystore.properties
+keystore/
 **.jks

@@ -75,7 +75,12 @@ class MainActivity : AppCompatActivity() {
                         onBackClick = { showSettings = false },
                         onNotificationsChanged = ::handleNotificationsToggle,
                         onTariffZoneChanged = { zone ->
-                            lifecycleScope.launch { preferencesRepository.setTariffZone(zone) }
+                            lifecycleScope.launch {
+                                preferencesRepository.setTariffZone(zone)
+                                if (preferences.notificationsEnabled && hasNotificationPermission()) {
+                                    PriceForegroundService.start(this@MainActivity)
+                                }
+                            }
                         },
                         onThemeModeChanged = { mode ->
                             lifecycleScope.launch { preferencesRepository.setThemeMode(mode) }

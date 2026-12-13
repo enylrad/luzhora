@@ -16,13 +16,12 @@ import es.enylrad.luzhora.common.service.PriceForegroundService
 import es.enylrad.luzhora.ui.screen.MainBody
 import es.enylrad.luzhora.ui.theme.LuzhoraTheme
 
-
 class MainActivity : AppCompatActivity() {
 
     val luzhoraViewModel by viewModels<LuzhoraViewModel>()
 
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { _ -> startPriceService() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermission()
     }
 
-    private fun initApp(){
+    private fun initApp() {
         setContent {
             LuzhoraTheme {
                 LuzhoraApp(luzhoraViewModel)
@@ -45,6 +44,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
                     PackageManager.PERMISSION_GRANTED -> startPriceService()
+
                 else -> requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         } else {

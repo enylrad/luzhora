@@ -142,10 +142,13 @@ Multi-module, split by feature, with shared build setup in `build-logic` convent
 app/                 Assembles the app: Application, MainActivity, launcher icons, signing.
 build-logic/         luzhora.android.application / .library / .compose / .feature,
                      luzhora.jvm.library. Shared build settings and ktlint live here.
-core/designsystem    Compose theme (LuzhoraTheme, colors, typography, shapes) and tariff labels/colors.
+core/designsystem    Compose theme (LuzhoraTheme, TariffOrb, colors, typography, shapes) and tariff labels.
 core/notifications   Notification channel, builder, PriceForegroundService, PriceBroadcastReceiver.
+core/preferences     DataStore user preferences (notifications toggle, tariff zone PCB/CYM, theme).
+core/prices          Official ESIOS Archive 70 PVPC price client, parser, daily cache, and repository.
 core/tariff          Pure Kotlin JVM (no Android): TariffPeriod and TariffCalculator with unit tests.
-feature/home         HomeRoute, HomeScreen, HomeViewModel, and Lottie animations.
+feature/home         HomeRoute, HomeScreen, HomeViewModel, and interactive 24h TodayPriceChart.
+feature/settings     SettingsScreen (notification toggle, tariff zone, theme, language, about).
 ```
 
 Rules:

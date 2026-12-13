@@ -15,30 +15,48 @@ import android.os.IBinder
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import es.enylrad.luzhora.core.preferences.UserPreferencesRepository
+import es.enylrad.luzhora.core.prices.PriceRepository
 import es.enylrad.luzhora.core.tariff.TariffPeriod
 import es.enylrad.luzhora.core.tariff.getTariffPeriod
-import es.enylrad.luzhora.core.tariff.nextTariffChangeMillis
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.util.Calendar
 
 class PriceForegroundService : Service() {
 
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var priceRepository: PriceRepository
+
     private var lastPeriod: TariffPeriod? = null
+    private var lastHour: Int? = null
 
     private val systemEventsReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val currentPeriod = getTariffPeriod()
+            val now = Calendar.getInstance()
+            val currentPeriod = getTariffPeriod(now)
+            val currentHour = now.get(Calendar.HOUR_OF_DAY)
             val clockChanged = intent?.action != Intent.ACTION_SCREEN_ON
-            if (currentPeriod != lastPeriod || clockChanged) {
-                refreshNotification(currentPeriod)
-                scheduleNextRefresh()
+            if (currentPeriod != lastPeriod || currentHour != lastHour || clockChanged) {
+                refreshWithLivePriceAsync()
+                scheduleNextHourlyRefresh()
             }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        preferencesRepository = UserPreferencesRepository(this)
+        priceRepository = PriceRepository(this)
         registerSystemEventsReceiver()
         startPriceForeground()
-        scheduleNextRefresh()
+        refreshWithLivePriceAsync()
+        scheduleNextHourlyRefresh()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -48,13 +66,15 @@ class PriceForegroundService : Service() {
             return START_NOT_STICKY
         }
         startPriceForeground()
-        scheduleNextRefresh()
+        refreshWithLivePriceAsync()
+        scheduleNextHourlyRefresh()
         return START_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        serviceScope.cancel()
         unregisterReceiver(systemEventsReceiver)
         super.onDestroy()
     }
@@ -74,11 +94,13 @@ class PriceForegroundService : Service() {
         )
     }
 
-    private fun startPriceForeground() {
+    private fun startPriceForeground(priceEurPerKwh: Double? = null) {
         createPriceNotificationChannel()
-        val period = getTariffPeriod()
+        val now = Calendar.getInstance()
+        val period = getTariffPeriod(now)
         lastPeriod = period
-        val notification = buildPriceNotification(period)
+        lastHour = now.get(Calendar.HOUR_OF_DAY)
+        val notification = buildPriceNotification(period, priceEurPerKwh)
         val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         } else {
@@ -87,7 +109,19 @@ class PriceForegroundService : Service() {
         ServiceCompat.startForeground(this, ID_NOTIFICATION_PRICE, notification, foregroundServiceType)
     }
 
-    private fun refreshNotification(period: TariffPeriod) {
+    private fun refreshWithLivePriceAsync() {
+        serviceScope.launch {
+            val now = Calendar.getInstance()
+            val period = getTariffPeriod(now)
+            val hour = now.get(Calendar.HOUR_OF_DAY)
+            val zone = preferencesRepository.preferences.first().tariffZone
+            val dailyPrices = priceRepository.getTodayPrices(zone = zone, calendar = now).getOrNull()
+            val priceEurPerKwh = dailyPrices?.priceForHour(hour)?.priceEurPerKwh
+            postNotification(period, hour, priceEurPerKwh)
+        }
+    }
+
+    private fun postNotification(period: TariffPeriod, hour: Int, priceEurPerKwh: Double?) {
         val canPostNotifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 this,
@@ -95,14 +129,20 @@ class PriceForegroundService : Service() {
             ) == PackageManager.PERMISSION_GRANTED
         if (!canPostNotifications) return
         lastPeriod = period
-        val notification = buildPriceNotification(period)
+        lastHour = hour
+        val notification = buildPriceNotification(period, priceEurPerKwh)
         NotificationManagerCompat.from(this).notify(ID_NOTIFICATION_PRICE, notification)
     }
 
-    private fun scheduleNextRefresh() {
+    private fun scheduleNextHourlyRefresh() {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val triggerAtMillis = nextTariffChangeMillis()
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, triggerAtMillis, refreshPendingIntent(this))
+        val nextHour = Calendar.getInstance().apply {
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.HOUR_OF_DAY, 1)
+        }
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, nextHour.timeInMillis, refreshPendingIntent(this))
     }
 
     companion object {

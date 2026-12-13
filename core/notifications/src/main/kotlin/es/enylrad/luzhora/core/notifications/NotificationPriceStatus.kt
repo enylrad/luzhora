@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import es.enylrad.luzhora.core.designsystem.colorRes
 import es.enylrad.luzhora.core.designsystem.labelRes
 import es.enylrad.luzhora.core.tariff.TariffPeriod
+import java.util.Locale
 
 const val ID_NOTIFICATION_PRICE = 1
 
@@ -36,7 +37,10 @@ fun Context.createPriceNotificationChannel() {
     notificationManager.createNotificationChannel(channel)
 }
 
-fun Context.buildPriceNotification(period: TariffPeriod): Notification {
+fun Context.buildPriceNotification(
+    period: TariffPeriod,
+    priceEurPerKwh: Double? = null,
+): Notification {
     val channelId = getString(R.string.channel_id)
     val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
     val contentIntent = launchIntent?.let { intent ->
@@ -47,10 +51,16 @@ fun Context.buildPriceNotification(period: TariffPeriod): Notification {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }
+    val baseTitle = getString(period.labelRes())
+    val title = if (priceEurPerKwh != null) {
+        "$baseTitle · ${String.format(Locale.getDefault(), "%.3f €/kWh", priceEurPerKwh)}"
+    } else {
+        baseTitle
+    }
 
     return NotificationCompat.Builder(this, channelId)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(getString(period.labelRes()))
+        .setContentTitle(title)
         .setContentIntent(contentIntent)
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)

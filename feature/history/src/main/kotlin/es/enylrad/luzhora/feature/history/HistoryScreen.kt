@@ -1,5 +1,12 @@
 package es.enylrad.luzhora.feature.history
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,17 +22,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -93,7 +101,7 @@ fun HistoryScreen(
             ) {
                 Text(
                     text = stringResource(R.string.history_title),
-                    style = MaterialTheme.typography.h6.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 )
                 Row {
                     IconButton(onClick = onRefresh) {
@@ -116,49 +124,69 @@ fun HistoryScreen(
                 onSelect = onSelectRange,
             )
 
-            when {
-                state.isLoading && state.stats == null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = LoadingVerticalPadding),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
+            val contentKey = when {
+                state.isLoading && state.stats == null -> "loading"
+                state.hasError && state.stats == null -> "error"
+                state.stats != null -> "loaded-${state.selectedRange}"
+                else -> "empty"
+            }
 
-                state.hasError && state.stats == null -> {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        elevation = CardElevation,
-                        shape = RoundedCornerShape(CardCornerRadius),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(CardPadding),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.history_error_offline),
-                                style = MaterialTheme.typography.body2,
-                                textAlign = TextAlign.Center,
-                            )
-                            TextButton(onClick = onRefresh) {
-                                Text(text = stringResource(R.string.history_retry))
+            AnimatedContent(
+                targetState = contentKey,
+                transitionSpec = {
+                    fadeIn(tween(CONTENT_FADE_MS)) togetherWith fadeOut(tween(CONTENT_FADE_MS))
+                },
+                label = "historyContentTransition",
+            ) { targetKey ->
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(CardSpacing),
+                ) {
+                    when {
+                        targetKey == "loading" -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = LoadingVerticalPadding),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator()
                             }
                         }
-                    }
-                }
 
-                state.stats != null -> {
-                    HistoryContent(
-                        stats = state.stats,
-                        selectedPointIndex = state.selectedPointIndex,
-                        zoneCode = state.zone.code,
-                        onSelectPoint = onSelectPoint,
-                    )
+                        targetKey == "error" -> {
+                            ElevatedCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
+                                shape = RoundedCornerShape(CardCornerRadius),
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(CardPadding),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.history_error_offline),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    TextButton(onClick = onRefresh) {
+                                        Text(text = stringResource(R.string.history_retry))
+                                    }
+                                }
+                            }
+                        }
+
+                        state.stats != null -> {
+                            HistoryContent(
+                                stats = state.stats,
+                                selectedPointIndex = state.selectedPointIndex,
+                                zoneCode = state.zone.code,
+                                onSelectPoint = onSelectPoint,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -182,16 +210,24 @@ private fun RangeSelectorRow(
         )
         options.forEach { (range, labelRes) ->
             val isSelected = range == selected
-            val background = if (isSelected) {
-                MaterialTheme.colors.primary
-            } else {
-                MaterialTheme.colors.surface
-            }
-            val textColor = if (isSelected) {
-                MaterialTheme.colors.onPrimary
-            } else {
-                MaterialTheme.colors.onSurface
-            }
+            val background by animateColorAsState(
+                targetValue = if (isSelected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                animationSpec = tween(CHIP_ANIMATION_MS),
+                label = "rangeChipBg",
+            )
+            val textColor by animateColorAsState(
+                targetValue = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                animationSpec = tween(CHIP_ANIMATION_MS),
+                label = "rangeChipText",
+            )
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -203,7 +239,7 @@ private fun RangeSelectorRow(
             ) {
                 Text(
                     text = stringResource(labelRes),
-                    style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = textColor,
                 )
             }
@@ -244,9 +280,9 @@ private fun HistoryContent(
 
 @Composable
 private fun TrendsCard(stats: PriceHistoryStats) {
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -257,7 +293,7 @@ private fun TrendsCard(stats: PriceHistoryStats) {
         ) {
             Text(
                 text = stringResource(R.string.history_trends_title),
-                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
             stats.todayVs30Days?.let { delta ->
                 TrendRow(
@@ -293,11 +329,11 @@ private fun TrendRow(label: String, delta: TrendDelta) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.body2)
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = "${formatPrice(delta.currentAvg)} vs ${formatPrice(delta.referenceAvg)}",
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Box(
@@ -308,7 +344,7 @@ private fun TrendRow(label: String, delta: TrendDelta) {
         ) {
             Text(
                 text = pctText,
-                style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                 color = badgeColor,
             )
         }
@@ -323,9 +359,9 @@ private fun EvolutionChartCard(
     onSelectPoint: (Int) -> Unit,
 ) {
     val activePoint = stats.chartPoints.getOrNull(selectedPointIndex ?: stats.chartPoints.lastIndex)
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -340,20 +376,20 @@ private fun EvolutionChartCard(
             ) {
                 Text(
                     text = stringResource(R.string.history_evolution_title, zoneCode),
-                    style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
                 if (activePoint != null) {
                     Text(
                         text = "${activePoint.detailLabel} · ${formatPrice(activePoint.avgPrice)}",
-                        style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colors.primary,
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
             Text(
                 text = stringResource(R.string.history_range_average, formatPrice(stats.rangeAverage)),
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(ChartTopSpacing))
             HistoryChart(
@@ -405,9 +441,9 @@ private fun RecordCard(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    ElevatedCard(
         modifier = modifier,
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -417,19 +453,19 @@ private fun RecordCard(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(SmallSpacing))
             Text(
                 text = price,
-                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = accent,
             )
             Text(
                 text = periodLabel,
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -442,9 +478,9 @@ private fun YearlyRankingCard(
     mostExpensiveYear: Int?,
 ) {
     val maxPrice = years.maxOf { it.avgPrice }.coerceAtLeast(MIN_BAR_SCALE)
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -455,22 +491,27 @@ private fun YearlyRankingCard(
         ) {
             Text(
                 text = stringResource(R.string.history_yearly_title),
-                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
             years.forEach { stat ->
                 val color = when (stat.year) {
                     cheapestYear -> TariffLowColor
                     mostExpensiveYear -> TariffHighColor
-                    else -> MaterialTheme.colors.primary
+                    else -> MaterialTheme.colorScheme.primary
                 }
-                val fraction = (stat.avgPrice / maxPrice).toFloat().coerceIn(MIN_FRACTION, 1f)
+                val targetFraction = (stat.avgPrice / maxPrice).toFloat().coerceIn(MIN_FRACTION, 1f)
+                val animatedFraction by animateFloatAsState(
+                    targetValue = targetFraction,
+                    animationSpec = tween(BAR_ANIMATION_MS),
+                    label = "yearBar_${stat.year}",
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = stat.year.toString(),
-                        style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.width(YearLabelWidth),
                     )
                     Box(
@@ -482,7 +523,7 @@ private fun YearlyRankingCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(fraction)
+                                .fillMaxWidth(animatedFraction)
                                 .height(HorizontalBarHeight)
                                 .clip(RoundedCornerShape(HorizontalBarCorner))
                                 .background(color),
@@ -491,7 +532,7 @@ private fun YearlyRankingCard(
                     Spacer(modifier = Modifier.width(BarValueSpacing))
                     Text(
                         text = formatPrice(stat.avgPrice),
-                        style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = color,
                     )
                 }
@@ -502,9 +543,9 @@ private fun YearlyRankingCard(
 
 @Composable
 private fun TariffBreakdownCard(averages: TariffAverages) {
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -515,7 +556,7 @@ private fun TariffBreakdownCard(averages: TariffAverages) {
         ) {
             Text(
                 text = stringResource(R.string.history_tariff_averages_title),
-                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
             Spacer(modifier = Modifier.height(SmallSpacing))
             Row(
@@ -558,12 +599,12 @@ private fun TariffColumn(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.caption,
-            color = MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = price?.let(::formatPrice) ?: "--",
-            style = MaterialTheme.typography.subtitle2.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = color,
         )
     }
@@ -574,9 +615,9 @@ private fun WeekdayCard(
     weekdays: List<WeekdayStat>,
     cheapestIsoDay: Int?,
 ) {
-    Card(
+    ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardElevation,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = CardElevation),
         shape = RoundedCornerShape(CardCornerRadius),
     ) {
         Column(
@@ -586,7 +627,7 @@ private fun WeekdayCard(
         ) {
             Text(
                 text = stringResource(R.string.history_weekday_title),
-                style = MaterialTheme.typography.subtitle1.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
             Spacer(modifier = Modifier.height(BarRowSpacing))
             Row(
@@ -595,27 +636,27 @@ private fun WeekdayCard(
             ) {
                 weekdays.forEach { stat ->
                     val isCheapest = stat.isoDayOfWeek == cheapestIsoDay
-                    val accent = if (isCheapest) TariffLowColor else MaterialTheme.colors.onSurface
+                    val accent = if (isCheapest) TariffLowColor else MaterialTheme.colorScheme.onSurface
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f),
                     ) {
                         Text(
                             text = stringResource(weekdayShortRes(stat.isoDayOfWeek)),
-                            style = MaterialTheme.typography.caption.copy(
+                            style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = if (isCheapest) FontWeight.Bold else FontWeight.Normal,
                             ),
                             color = accent,
                         )
                         Text(
                             text = formatShortPrice(stat.avgPrice),
-                            style = MaterialTheme.typography.caption.copy(
+                            style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = if (isCheapest) FontWeight.Bold else FontWeight.Normal,
                             ),
                             color = if (isCheapest) {
                                 TariffLowColor
                             } else {
-                                MaterialTheme.colors.onSurface.copy(alpha = SECONDARY_TEXT_ALPHA)
+                                MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         )
                     }
@@ -639,7 +680,7 @@ private fun formatPrice(price: Double): String =
     String.format(Locale.getDefault(), "%.3f €/kWh", price)
 
 private fun formatShortPrice(price: Double): String =
-    String.format(Locale.getDefault(), "%.2f", price)
+    String.format(Locale.getDefault(), "%.3f", price)
 
 private fun formatPercentDelta(percentChange: Double): String {
     val sign = if (percentChange > 0.0) "+" else "-"
@@ -655,7 +696,7 @@ private fun HistoryScreenPreview() {
         DailyPriceSummary("2026-11-15", 0.12, 0.18, 0.26, 0.18, null, null),
         DailyPriceSummary("2026-12-13", 0.09, 0.14, 0.20, 0.14, null, null),
     )
-    LuzhoraTheme {
+    LuzhoraTheme(dynamicColor = false) {
         HistoryScreen(
             state = HistoryUiState(
                 selectedRange = HistoryRange.ALL_YEARS,
@@ -686,7 +727,9 @@ private val HorizontalBarHeight = 10.dp
 private val HorizontalBarCorner = 5.dp
 private val BarValueSpacing = 10.dp
 private val LoadingVerticalPadding = 48.dp
-private const val SECONDARY_TEXT_ALPHA = 0.70f
+private const val CONTENT_FADE_MS = 220
+private const val CHIP_ANIMATION_MS = 180
+private const val BAR_ANIMATION_MS = 350
 private const val BADGE_BG_ALPHA = 0.15f
 private const val BAR_TRACK_ALPHA = 0.16f
 private const val MIN_BAR_SCALE = 0.05

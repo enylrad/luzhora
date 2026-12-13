@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -36,7 +36,7 @@ internal fun TodayPriceChart(
 
     val maxPrice = hours.maxOf { it.priceEurPerKwh }.coerceAtLeast(MIN_SCALE_PRICE)
     val highlightedHour = selectedHour ?: currentHour
-    val averageLineColor = MaterialTheme.colors.onSurface.copy(alpha = AVERAGE_LINE_ALPHA)
+    val averageLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = AVERAGE_LINE_ALPHA)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -95,8 +95,8 @@ internal fun TodayPriceChart(
             AXIS_LABELS.forEach { label ->
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.caption,
-                    color = MaterialTheme.colors.onSurface.copy(alpha = AXIS_LABEL_ALPHA),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -115,5 +115,4 @@ private const val AVERAGE_LINE_ALPHA = 0.45f
 private const val AVERAGE_STROKE_PX = 2.5f
 private const val DASH_ON_PX = 10f
 private const val DASH_OFF_PX = 8f
-private const val AXIS_LABEL_ALPHA = 0.65f
 private val AXIS_LABELS = listOf("00h", "06h", "12h", "18h", "23h")

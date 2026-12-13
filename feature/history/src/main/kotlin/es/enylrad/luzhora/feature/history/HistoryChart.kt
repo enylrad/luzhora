@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -35,7 +35,7 @@ internal fun HistoryChart(
 
     val maxPrice = points.maxOf { it.avgPrice }.coerceAtLeast(MIN_SCALE_PRICE)
     val highlightedIndex = selectedIndex ?: points.lastIndex
-    val averageLineColor = MaterialTheme.colors.onSurface.copy(alpha = AVERAGE_LINE_ALPHA)
+    val averageLineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = AVERAGE_LINE_ALPHA)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -53,7 +53,7 @@ internal fun HistoryChart(
             val slotWidth = size.width / points.size.toFloat()
             val barWidth = (slotWidth * BAR_WIDTH_RATIO).coerceAtLeast(MIN_BAR_WIDTH_PX)
             val horizontalInset = (slotWidth - barWidth) / 2f
-            val cornerRadius = CornerRadius(BAR_CORNER_PX, BAR_CORNER_PX)
+            val cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
 
             points.forEachIndexed { index, point ->
                 val baseColor = when {
@@ -98,8 +98,8 @@ internal fun HistoryChart(
             axisLabels.forEach { label ->
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.caption,
-                    color = MaterialTheme.colors.onSurface.copy(alpha = AXIS_LABEL_ALPHA),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -120,7 +120,6 @@ private val AxisTopSpacing = 6.dp
 private const val MIN_SCALE_PRICE = 0.05
 private const val BAR_WIDTH_RATIO = 0.68f
 private const val MIN_BAR_WIDTH_PX = 4f
-private const val BAR_CORNER_PX = 6f
 private const val MIN_BAR_RATIO = 0.08f
 private const val INACTIVE_BAR_ALPHA = 0.45f
 private const val CHEAP_RATIO = 0.92
@@ -129,6 +128,5 @@ private const val AVERAGE_LINE_ALPHA = 0.45f
 private const val AVERAGE_STROKE_PX = 2.5f
 private const val DASH_ON_PX = 10f
 private const val DASH_OFF_PX = 8f
-private const val AXIS_LABEL_ALPHA = 0.65f
 private const val MAX_DIRECT_LABELS = 7
 private const val TARGET_AXIS_LABELS = 5

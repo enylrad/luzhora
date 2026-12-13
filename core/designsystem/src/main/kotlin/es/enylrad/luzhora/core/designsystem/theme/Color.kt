@@ -2,7 +2,10 @@ package es.enylrad.luzhora.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple200 = Color(0xFFBB86FC)
-val Purple500 = Color(0xFF6200EE)
-val Purple700 = Color(0xFF3700B3)
-val Teal200 = Color(0xFF03DAC5)
+val Blue80 = Color(0xFFA8C7FA)
+val BlueGrey80 = Color(0xFFBEC6DC)
+val Teal80 = Color(0xFF80D5C8)
+
+val Blue40 = Color(0xFF1A5FB4)
+val BlueGrey40 = Color(0xFF565E71)
+val Teal40 = Color(0xFF006A60)

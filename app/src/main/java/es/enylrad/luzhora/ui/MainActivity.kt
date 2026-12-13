@@ -12,20 +12,26 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material.BottomNavigation
-import androidx.compose.material.BottomNavigationItem
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,66 +104,109 @@ class MainActivity : AppCompatActivity() {
             }
 
             LuzhoraTheme(darkTheme = darkTheme) {
-                if (showSettings) {
-                    BackHandler { showSettings = false }
-                    SettingsScreen(
-                        preferences = preferences,
-                        appVersion = BuildConfig.VERSION_NAME,
-                        onBackClick = { showSettings = false },
-                        onNotificationsChanged = ::handleNotificationsToggle,
-                        onTariffZoneChanged = { zone ->
-                            lifecycleScope.launch {
-                                preferencesRepository.setTariffZone(zone)
-                                if (preferences.notificationsEnabled && hasNotificationPermission()) {
-                                    PriceForegroundService.start(this@MainActivity)
+                AnimatedContent(
+                    targetState = showSettings,
+                    transitionSpec = {
+                        if (targetState) {
+                            (
+                                slideInHorizontally(tween(SCREEN_TRANSITION_MS)) { it / SLIDE_DIVISOR } +
+                                    fadeIn(tween(SCREEN_TRANSITION_MS))
+                                ) togetherWith (
+                                slideOutHorizontally(tween(SCREEN_TRANSITION_MS)) { -it / SLIDE_DIVISOR } +
+                                    fadeOut(tween(FADE_OUT_MS))
+                                )
+                        } else {
+                            (
+                                slideInHorizontally(tween(SCREEN_TRANSITION_MS)) { -it / SLIDE_DIVISOR } +
+                                    fadeIn(tween(SCREEN_TRANSITION_MS))
+                                ) togetherWith (
+                                slideOutHorizontally(tween(SCREEN_TRANSITION_MS)) { it / SLIDE_DIVISOR } +
+                                    fadeOut(tween(FADE_OUT_MS))
+                                )
+                        }
+                    },
+                    label = "settingsNavigation",
+                ) { isSettingsVisible ->
+                    if (isSettingsVisible) {
+                        BackHandler { showSettings = false }
+                        SettingsScreen(
+                            preferences = preferences,
+                            appVersion = BuildConfig.VERSION_NAME,
+                            onBackClick = { showSettings = false },
+                            onNotificationsChanged = ::handleNotificationsToggle,
+                            onTariffZoneChanged = { zone ->
+                                lifecycleScope.launch {
+                                    preferencesRepository.setTariffZone(zone)
+                                    if (preferences.notificationsEnabled && hasNotificationPermission()) {
+                                        PriceForegroundService.start(this@MainActivity)
+                                    }
                                 }
-                            }
-                        },
-                        onThemeModeChanged = { mode ->
-                            lifecycleScope.launch { preferencesRepository.setThemeMode(mode) }
-                        },
-                        onLanguageClick = ::openAppLanguageSettings,
-                    )
-                } else {
-                    Scaffold(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .systemBarsPadding(),
-                        bottomBar = {
-                            BottomNavigation(
-                                backgroundColor = MaterialTheme.colors.surface,
-                                contentColor = MaterialTheme.colors.primary,
-                            ) {
-                                BottomNavigationItem(
-                                    selected = selectedTab == MainTab.TODAY,
-                                    onClick = { selectedTab = MainTab.TODAY },
-                                    icon = { Icon(imageVector = Icons.Rounded.Bolt, contentDescription = null) },
-                                    label = { Text(text = stringResource(R.string.nav_today)) },
-                                )
-                                BottomNavigationItem(
-                                    selected = selectedTab == MainTab.HISTORY,
-                                    onClick = { selectedTab = MainTab.HISTORY },
-                                    icon = { Icon(imageVector = Icons.Rounded.BarChart, contentDescription = null) },
-                                    label = { Text(text = stringResource(R.string.nav_history)) },
-                                )
-                            }
-                        },
-                    ) { innerPadding ->
-                        Box(
+                            },
+                            onThemeModeChanged = { mode ->
+                                lifecycleScope.launch { preferencesRepository.setThemeMode(mode) }
+                            },
+                            onLanguageClick = ::openAppLanguageSettings,
+                        )
+                    } else {
+                        Scaffold(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
-                        ) {
-                            when (selectedTab) {
-                                MainTab.TODAY -> HomeRoute(
-                                    viewModel = homeViewModel,
-                                    onOpenSettings = { showSettings = true },
-                                )
+                                .systemBarsPadding(),
+                            bottomBar = {
+                                NavigationBar {
+                                    NavigationBarItem(
+                                        selected = selectedTab == MainTab.TODAY,
+                                        onClick = { selectedTab = MainTab.TODAY },
+                                        icon = { Icon(imageVector = Icons.Rounded.Bolt, contentDescription = null) },
+                                        label = { Text(text = stringResource(R.string.nav_today)) },
+                                    )
+                                    NavigationBarItem(
+                                        selected = selectedTab == MainTab.HISTORY,
+                                        onClick = { selectedTab = MainTab.HISTORY },
+                                        icon = {
+                                            Icon(
+                                                imageVector = Icons.Rounded.BarChart,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        label = { Text(text = stringResource(R.string.nav_history)) },
+                                    )
+                                }
+                            },
+                        ) { innerPadding ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding),
+                            ) {
+                                AnimatedContent(
+                                    targetState = selectedTab,
+                                    transitionSpec = {
+                                        val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                                        (
+                                            slideInHorizontally(tween(TAB_TRANSITION_MS)) {
+                                                direction * (it / TAB_SLIDE_DIVISOR)
+                                            } + fadeIn(tween(TAB_TRANSITION_MS))
+                                            ) togetherWith (
+                                            slideOutHorizontally(tween(TAB_TRANSITION_MS)) {
+                                                -direction * (it / TAB_SLIDE_DIVISOR)
+                                            } + fadeOut(tween(FADE_OUT_MS))
+                                            )
+                                    },
+                                    label = "mainTabTransition",
+                                ) { tab ->
+                                    when (tab) {
+                                        MainTab.TODAY -> HomeRoute(
+                                            viewModel = homeViewModel,
+                                            onOpenSettings = { showSettings = true },
+                                        )
 
-                                MainTab.HISTORY -> HistoryRoute(
-                                    viewModel = historyViewModel,
-                                    onOpenSettings = { showSettings = true },
-                                )
+                                        MainTab.HISTORY -> HistoryRoute(
+                                            viewModel = historyViewModel,
+                                            onOpenSettings = { showSettings = true },
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -215,3 +264,9 @@ class MainActivity : AppCompatActivity() {
         homeViewModel.pauseProcessCheckPrice()
     }
 }
+
+private const val SCREEN_TRANSITION_MS = 280
+private const val TAB_TRANSITION_MS = 240
+private const val FADE_OUT_MS = 160
+private const val SLIDE_DIVISOR = 4
+private const val TAB_SLIDE_DIVISOR = 6

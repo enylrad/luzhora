@@ -20,7 +20,7 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
-                android:name="android.app.PROPERTY_FOREGROUND_SERVICE_SPECIAL_USE"
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="@string/fgs_special_use_description" />
         </service>
 

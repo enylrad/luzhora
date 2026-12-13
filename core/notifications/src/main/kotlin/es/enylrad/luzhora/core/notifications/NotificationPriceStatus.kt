@@ -1,9 +1,12 @@
 package es.enylrad.luzhora.core.notifications
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -12,6 +15,11 @@ import es.enylrad.luzhora.core.designsystem.labelRes
 import es.enylrad.luzhora.core.tariff.TariffPeriod
 
 const val ID_NOTIFICATION_PRICE = 1
+
+fun Context.hasNotificationPermission(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
 
 fun Context.createPriceNotificationChannel() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -30,10 +38,20 @@ fun Context.createPriceNotificationChannel() {
 
 fun Context.buildPriceNotification(period: TariffPeriod): Notification {
     val channelId = getString(R.string.channel_id)
+    val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+    val contentIntent = launchIntent?.let { intent ->
+        PendingIntent.getActivity(
+            this,
+            REQUEST_CODE_OPEN_APP,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
 
     return NotificationCompat.Builder(this, channelId)
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(getString(period.labelRes()))
+        .setContentIntent(contentIntent)
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .setColor(ContextCompat.getColor(this, period.colorRes()))
@@ -44,3 +62,5 @@ fun Context.buildPriceNotification(period: TariffPeriod): Notification {
         .setOngoing(true)
         .build()
 }
+
+private const val REQUEST_CODE_OPEN_APP = 100

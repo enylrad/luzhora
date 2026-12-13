@@ -185,8 +185,7 @@ Rules:
 - **Strings.** All user-visible text lives in string resources:
   - `res/values/strings.xml` in English, the default;
   - `res/values-es/strings.xml` in Spanish;
-  - `res/values-ca/strings.xml` in Valencian, under the Catalan code `ca` (Valencian forms, not
-    central Catalan).
+  - `res/values-ca/strings.xml` in Catalan.
 
   All three should keep matching keys for every new or updated user-visible string. Text that must
   not be translated gets `translatable="false"` (such as the app name). Escape apostrophes (`\'`).

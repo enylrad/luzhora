@@ -7,7 +7,7 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Verifies every translatable string key exists in EN (`values`), ES (`values-es`), and VA (`values-ca`). */
+/** Verifies every translatable string key exists in EN (`values`), ES (`values-es`), and CA (`values-ca`). */
 class LocalizationTest {
 
     @Test

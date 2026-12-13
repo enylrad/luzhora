@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -166,6 +165,7 @@ fun SettingsScreen(
                                     index = index,
                                     count = themeOptions.size,
                                 ),
+                                icon = {},
                                 label = {
                                     Text(
                                         text = stringResource(labelRes),
@@ -328,14 +328,6 @@ private fun SelectableZoneTile(
             color = contentColor,
             modifier = Modifier.weight(1f),
         )
-        if (selected) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                modifier = Modifier.size(IconSize),
-                tint = contentColor,
-            )
-        }
     }
 }
 

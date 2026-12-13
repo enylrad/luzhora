@@ -16,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "es.enylrad.luzhora"
-        versionCode = 5
-        versionName = "2.0.0"
+        versionCode = 6
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

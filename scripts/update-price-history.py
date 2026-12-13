@@ -123,15 +123,54 @@ def load_existing(path: Path) -> dict[str, dict[str, Any]]:
         return {}
 
 
-def write_dataset(path: Path, zone: str, by_date: dict[str, dict[str, Any]], updated_at: str) -> None:
+def write_json_if_changed(path: Path, payload: dict[str, Any]) -> bool:
+    content = json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
+def write_dataset(path: Path, zone: str, by_date: dict[str, dict[str, Any]], updated_at: str) -> bool:
     ordered = [by_date[k] for k in sorted(by_date.keys())]
     payload = {
         "zone": zone,
         "updatedAt": updated_at,
         "days": ordered,
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    return write_json_if_changed(path, payload)
+
+
+def write_partitioned_datasets(
+    out_dir: Path,
+    zone: str,
+    by_date: dict[str, dict[str, Any]],
+    updated_at: str,
+) -> list[int]:
+    by_year: dict[int, dict[str, dict[str, Any]]] = {}
+    for iso_date, summary in by_date.items():
+        year = int(iso_date[:4])
+        by_year.setdefault(year, {})[iso_date] = summary
+
+    years = sorted(by_year.keys())
+    for year in years:
+        year_path = out_dir / f"history-{zone.lower()}-{year}.json"
+        year_dates = by_year[year]
+        # Preserve existing updatedAt on completed past years so their ETag stays stable.
+        year_updated_at = max(year_dates.keys())
+        write_dataset(year_path, zone, year_dates, year_updated_at)
+
+    index_path = out_dir / f"history-{zone.lower()}-index.json"
+    write_json_if_changed(
+        index_path,
+        {
+            "zone": zone,
+            "updatedAt": updated_at,
+            "years": years,
+        },
+    )
+    return years
 
 
 def main() -> int:
@@ -160,32 +199,37 @@ def main() -> int:
             missing_dates.append(iso)
         cursor += timedelta(days=1)
 
-    if not missing_dates:
-        print("History datasets are already up to date.")
-        return 0
-
-    print(f"Fetching {len(missing_dates)} missing day(s) ({missing_dates[0]} .. {missing_dates[-1]})...")
-    fetched = 0
-    failed = 0
-    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futures = {pool.submit(fetch_day, iso): iso for iso in missing_dates}
-        for i, future in enumerate(as_completed(futures), start=1):
-            iso, result = future.result()
-            if result:
-                for zone, summary in result.items():
-                    datasets[zone][iso] = summary
-                fetched += 1
-            else:
-                failed += 1
-            if i % 200 == 0 or i == len(missing_dates):
-                print(f"  progress: {i}/{len(missing_dates)} (ok={fetched}, skipped={failed})")
+    if missing_dates:
+        print(f"Fetching {len(missing_dates)} missing day(s) ({missing_dates[0]} .. {missing_dates[-1]})...")
+        fetched = 0
+        failed = 0
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            futures = {pool.submit(fetch_day, iso): iso for iso in missing_dates}
+            for i, future in enumerate(as_completed(futures), start=1):
+                iso, result = future.result()
+                if result:
+                    for zone, summary in result.items():
+                        datasets[zone][iso] = summary
+                    fetched += 1
+                else:
+                    failed += 1
+                if i % 200 == 0 or i == len(missing_dates):
+                    print(f"  progress: {i}/{len(missing_dates)} (ok={fetched}, skipped={failed})")
+    else:
+        print("History datasets are already up to date; ensuring yearly partitions and index exist.")
 
     updated_at = datetime.now().strftime("%Y-%m-%d")
     for zone in ZONES:
+        zone_days = datasets[zone]
+        if not zone_days:
+            continue
+        effective_updated = updated_at if missing_dates else max(zone_days.keys())
         out_path = args.out_dir / f"history-{zone.lower()}.json"
-        write_dataset(out_path, zone, datasets[zone], updated_at)
+        if missing_dates or not out_path.is_file():
+            write_dataset(out_path, zone, zone_days, effective_updated)
+        years = write_partitioned_datasets(args.out_dir, zone, zone_days, effective_updated)
         size_kb = out_path.stat().st_size / 1024
-        print(f"Wrote {out_path} ({len(datasets[zone])} days, {size_kb:.1f} KB)")
+        print(f"Synced {out_path} ({len(zone_days)} days, years={years}, {size_kb:.1f} KB)")
 
     return 0
 

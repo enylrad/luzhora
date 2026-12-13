@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -26,3 +27,9 @@ rootProject.name = "Luzhora"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+
+include(":core:designsystem")
+include(":core:notifications")
+include(":core:tariff")
+
+include(":feature:home")

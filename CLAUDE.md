@@ -136,34 +136,30 @@ Steps, once the owner agrees:
 
 ## Architecture
 
-Single-module Android app (`:app`, package `es.enylrad.luzhora`), organized by layer:
+Multi-module, split by feature, with shared build setup in `build-logic` convention plugins:
 
 ```
-app/src/main/java/es/enylrad/luzhora/
-  LuzhoraApp.kt                  Application entry point.
-  common/
-    notification/                Notification channel creation and notification builder.
-    receiver/                    Boot receiver (PriceBroadcastReceiver).
-    service/                     Persistent hourly foreground service (PriceForegroundService).
-  data/
-    model/                       Domain models (Price: High, Medium, Low).
-    util/                        Tariff calculation logic (PriceTypeUtil) and SDK helpers.
-  ui/
-    MainActivity.kt              MainActivity (edge-to-edge, permission request, service start).
-    LuzhoraViewModel.kt          UI state and periodic foreground refresh.
-    screen/                      Compose screens (MainScreen).
-    theme/                       Compose theme (Color, Shape, Theme, Type).
+app/                 Assembles the app: Application, MainActivity, launcher icons, signing.
+build-logic/         luzhora.android.application / .library / .compose / .feature,
+                     luzhora.jvm.library. Shared build settings and ktlint live here.
+core/designsystem    Compose theme (LuzhoraTheme, colors, typography, shapes) and tariff labels/colors.
+core/notifications   Notification channel, builder, PriceForegroundService, PriceBroadcastReceiver.
+core/tariff          Pure Kotlin JVM (no Android): TariffPeriod and TariffCalculator with unit tests.
+feature/home         HomeRoute, HomeScreen, HomeViewModel, and Lottie animations.
 ```
 
 Rules:
 
-- **Tariff calculation rules live only in `data/util`** (pure logic, unit-tested). Screens and
-  services never duplicate hour/weekend tariff logic.
+- **Dependencies point inwards.** `app` → `feature:*` → `core:*`. Core modules never depend on
+  features; nothing depends on `app`.
+- **Tariff calculation rules live only in `core:tariff`** (pure Kotlin JVM, unit-tested). Screens
+  and services never duplicate hour/weekend tariff logic.
 - **ViewModels** expose state cleanly and never hold a `Context` reference.
 - **UI** uses Jetpack Compose with edge-to-edge enabled (`enableEdgeToEdge()`) and respects
   `Scaffold` `paddingValues` / `systemBarsPadding()`.
-- **Compatibility:** `minSdk` is 24 (Android 7.0); guard newer APIs with `Build.VERSION.SDK_INT`
-  checks or AndroidX `Compat` helpers (`ContextCompat`, `ServiceCompat`, `NotificationManagerCompat`).
+- **Versions** live only in `gradle/libs.versions.toml`. `minSdk` is 24 (Android 7.0); guard newer
+  APIs with `Build.VERSION.SDK_INT` checks or AndroidX `Compat` helpers (`ContextCompat`,
+  `ServiceCompat`, `NotificationManagerCompat`).
 - **SDK policy:** `compileSdk` and `targetSdk` always use the latest stable integer API level
   without minor subversions (currently `37`).
 
@@ -208,7 +204,7 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"     # Git Bash
 ```
 
-- **Unit tests:** `./gradlew.bat testDebugUnitTest`
+- **Unit tests:** `./gradlew.bat testDebugUnitTest :core:tariff:test`
 - **Code style:** `./gradlew.bat ktlintCheck`; `./gradlew.bat ktlintFormat` fixes it.
 - **Android Lint:** `./gradlew.bat lintDebug`. Errors fail the build; fix them, never with a baseline.
 - **Debug build:** `./gradlew.bat :app:assembleDebug`

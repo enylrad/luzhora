@@ -10,15 +10,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
-import es.enylrad.luzhora.common.service.PriceForegroundService
-import es.enylrad.luzhora.ui.screen.MainBody
-import es.enylrad.luzhora.ui.theme.LuzhoraTheme
+import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
+import es.enylrad.luzhora.core.notifications.PriceForegroundService
+import es.enylrad.luzhora.feature.home.HomeRoute
+import es.enylrad.luzhora.feature.home.HomeViewModel
 
 class MainActivity : AppCompatActivity() {
 
-    val luzhoraViewModel by viewModels<LuzhoraViewModel>()
+    private val homeViewModel by viewModels<HomeViewModel>()
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -27,16 +27,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        initApp()
-        requestNotificationPermission()
-    }
-
-    private fun initApp() {
         setContent {
             LuzhoraTheme {
-                LuzhoraApp(luzhoraViewModel)
+                HomeRoute(homeViewModel)
             }
         }
+        requestNotificationPermission()
     }
 
     private fun requestNotificationPermission() {
@@ -60,17 +56,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        luzhoraViewModel.startProcessCheckPrice()
+        homeViewModel.startProcessCheckPrice()
     }
 
     override fun onPause() {
         super.onPause()
-        luzhoraViewModel.pauseProcessCheckPrice()
+        homeViewModel.pauseProcessCheckPrice()
     }
-}
-
-@Composable
-private fun LuzhoraApp(luzhoraViewModel: LuzhoraViewModel) {
-    val price = luzhoraViewModel.currentPrice.value
-    MainBody(price)
 }

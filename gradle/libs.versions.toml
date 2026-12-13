@@ -60,3 +60,10 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+
+# Convention plugins (build-logic).
+luzhora-android-application = { id = "luzhora.android.application" }
+luzhora-android-library = { id = "luzhora.android.library" }
+luzhora-android-compose = { id = "luzhora.android.compose" }
+luzhora-android-feature = { id = "luzhora.android.feature" }
+luzhora-jvm-library = { id = "luzhora.jvm.library" }

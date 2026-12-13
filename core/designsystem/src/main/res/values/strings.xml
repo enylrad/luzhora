@@ -1,5 +1,5 @@
 <resources>
-    <string name="high">Tarifa: Punta</string>
-    <string name="medium">Tarifa: Llana</string>
-    <string name="low">Tarifa: Valle</string>
+    <string name="high">Tariff: Peak</string>
+    <string name="medium">Tariff: Standard</string>
+    <string name="low">Tariff: Off-peak</string>
 </resources>

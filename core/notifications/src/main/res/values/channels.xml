@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="channel_id" translatable="false">prices_type_test_001</string>
-    <string name="channel_title">Tipo de tarifa</string>
-    <string name="channel_description">Tipos de tarifa eléctrica</string>
+    <string name="channel_title">Tariff period</string>
+    <string name="channel_description">Electricity tariff periods</string>
 </resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="service_name">Servici de tarifa elèctrica</string>
+    <string name="service_price">Servici que s\'encarrega d\'actualitzar l\'estat de la tarifa elèctrica</string>
+</resources>

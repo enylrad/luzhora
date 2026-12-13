@@ -1,25 +1,30 @@
 # Luzhora
 
 An Android app that shows Spain's current electricity tariff period (**Peak / Punta**,
-**Standard / Llana**, or **Off-peak / Valle**) and live official **PVPC** hourly price at a glance,
-with an always-up-to-date persistent notification.
+**Standard / Llana**, or **Off-peak / Valle**), live official **PVPC** hourly prices, and historical
+price analytics from 2021 to today — with an always-up-to-date persistent notification.
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="docs/screenshots/home-light.png" width="240"
-        alt="Home screen in light theme showing the animated energy orb, current PVPC price, best upcoming hour, 24-hour price chart, and daily summary">
-      <br><sub><b>Home (light):</b> live PVPC price, 24h chart and daily summary</sub>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/home-light.png" width="200"
+        alt="Home screen in light Material 3 theme showing the animated energy orb, current PVPC price, best upcoming hour, and 24-hour price chart">
+      <br><sub><b>Home (light):</b> live PVPC price and 24h chart</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="docs/screenshots/home-dark.png" width="240"
-        alt="Home screen in dark theme showing the animated energy orb, current PVPC price, best upcoming hour, 24-hour price chart, and daily summary">
-      <br><sub><b>Home (dark):</b> full dark theme support</sub>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/home-dark.png" width="200"
+        alt="Home screen in dark Material 3 dynamic theme">
+      <br><sub><b>Home (dark):</b> Material 3 Dynamic Color</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="docs/screenshots/settings-dark.png" width="240"
-        alt="Settings screen with persistent notification toggle, PCB/CYM tariff zone selector, theme mode, and per-app language shortcut">
-      <br><sub><b>Settings:</b> persistent notification, zone, theme and language</sub>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/history-dark.png" width="200"
+        alt="Price history screen showing trends, interactive evolution chart, monthly records, and yearly ranking">
+      <br><sub><b>History:</b> trends, evolution and 2021–2026 stats</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/settings-dark.png" width="200"
+        alt="Material 3 Settings screen with persistent notification toggle, PCB/CYM tariff zone selector, segmented theme mode, and language">
+      <br><sub><b>Settings:</b> notification, zone, theme and language</sub>
     </td>
   </tr>
 </table>
@@ -35,31 +40,43 @@ with an always-up-to-date persistent notification.
 - **Plan your day:** interactive 24-hour price bar chart (tap any hour to inspect its exact price),
   best upcoming hour today for scheduling appliances, and daily cheapest / average / highest
   summary.
+- **Price history & statistics (2021–present):** compare whether electricity is cheaper or more
+  expensive today, this month, and this year; explore the interactive Evolution chart across
+  `7D`, `30D`, `12M`, and `All years`; and check monthly records, yearly ranking, average price per
+  tariff period, and cheapest day of the week.
+- **Material 3 & Dynamic Color:** adapts automatically to the system wallpaper palette on Android
+  12+ (Material You) with smooth screen and tab transitions, while keeping semantic green/amber/red
+  tariff colors on charts and indicators.
 - **Reliable persistent notification:** displays the active tariff period and current `€/kWh` price
   in the notification bar, updates automatically on hourly boundaries (including across Doze mode,
   app updates, and device reboots), and can be toggled on or off in Settings.
 - **Tariff zones & languages:** supports both **PCB** (Peninsula, Balearic & Canary Islands) and
-  **CYM** (Ceuta & Melilla), light and dark themes, and English, Spanish, and Catalan (with Android
-  13+ per-app language settings).
+  **CYM** (Ceuta & Melilla), system/light/dark themes, and English, Spanish, and Catalan (with
+  Android 13+ per-app language settings).
 
 ## Privacy
 
 - **No accounts, no analytics, no ads.**
-- The only network request is fetching the public daily PVPC JSON file from Red Eléctrica de España
-  (`api.esios.ree.es`). See [privacy.html](docs/privacy.html).
+- Network requests are limited to fetching the public daily PVPC JSON from Red Eléctrica de España
+  (`api.esios.ree.es`) and the static historical PVPC dataset published daily on this repository's
+  `data` branch. See [privacy.html](docs/privacy.html).
 
 ## How it's built
 
-Kotlin and Jetpack Compose, `minSdk` 24, targeting Android 17 (API 37).
+Kotlin and Jetpack Compose with Material 3, `minSdk` 24, targeting Android 17 (API 37).
 
-- **Multi-module, split by feature:** `app` → `feature:*` → `core:*`, with shared build setup in
-  `build-logic` convention plugins and centralized versions in `gradle/libs.versions.toml`.
+- **Multi-module, split by feature:** `app` → `feature:*` (`home`, `history`, `settings`) →
+  `core:*`, with shared build setup in `build-logic` convention plugins and centralized versions in
+  `gradle/libs.versions.toml`.
 - **Pure Kotlin tariff engine:** `core:tariff` holds the tariff period and transition logic, fully
   unit-tested on the plain JVM.
-- **Official PVPC data layer:** `core:prices` parses and caches daily ESIOS Archive 70 prices with
-  `kotlinx.serialization` and DataStore.
-- **Checked on every pull request:** unit tests (including `LocalizationTest`), `ktlintCheck`,
-  Android Lint, and the debug build run in CI and in `.githooks/pre-push`.
+- **Official PVPC & history layer:** `core:prices` parses and caches daily ESIOS Archive 70 prices
+  and the 2021–present historical dataset with `kotlinx.serialization` and DataStore.
+- **Automated daily history updates:** `.github/workflows/update-prices.yml` runs daily to append
+  new official ESIOS PVPC summaries to the orphan `data` branch.
+- **Checked on every pull request:** unit tests (including `LocalizationTest` and
+  `PriceHistoryAnalyzerTest`), `ktlintCheck`, Android Lint, and the debug build run in CI and in
+  `.githooks/pre-push`.
 
 Architecture, conventions, and release flow are documented in [CLAUDE.md](CLAUDE.md).
 

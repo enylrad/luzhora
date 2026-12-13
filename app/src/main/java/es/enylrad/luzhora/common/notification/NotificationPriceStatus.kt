@@ -19,7 +19,7 @@ fun Context.createPriceNotificationChannel() {
         val channel = NotificationChannel(
             channelId,
             getString(R.string.channel_title),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = getString(R.string.channel_description)
             setShowBadge(false)

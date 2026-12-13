@@ -1,10 +1,5 @@
 <resources>
-    <string name="app_name">Luzhora</string>
-    <string name="high">Tarifa: Punta</string>
-    <string name="medium">Tarifa: Llana</string>
-    <string name="low">Tarifa: Valle</string>
-
-    <string name="service_name">Servicio de tarifa eléctrica</string>
-    <string name="service_price">Servicio que se encarga de actualizar el estado de la tarifa eléctrica</string>
-    <string name="animated_by_s">Animación hecha por %s</string>
+    <string name="app_name" translatable="false">Luzhora</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_history">History</string>
 </resources>

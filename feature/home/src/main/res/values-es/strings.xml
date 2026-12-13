@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_open_settings">Ajustes</string>
+    <string name="home_refresh">Actualizar precios</string>
+    <string name="home_loading_price">Cargando precio PVPC…</string>
+    <string name="home_price_unavailable">Precio en vivo no disponible sin conexión</string>
+    <string name="home_retry">Reintentar</string>
+    <string name="home_advice_good">Buen momento para consumir</string>
+    <string name="home_advice_average">Precio medio</string>
+    <string name="home_advice_expensive">Evita grandes consumos</string>
+    <string name="home_next_change">Siguiente: %1$s a las %2$s (en %3$s)</string>
+    <string name="home_best_upcoming_title">Mejor hora restante hoy</string>
+    <string name="home_today_chart_title">Precios de hoy (24h)</string>
+    <string name="home_summary_min">Más barata</string>
+    <string name="home_summary_avg">Media</string>
+    <string name="home_summary_max">Más cara</string>
+    <string name="home_summary_today">Hoy</string>
+</resources>

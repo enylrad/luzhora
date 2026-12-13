@@ -1,0 +1,4 @@
+<resources>
+    <string name="nav_today">Avui</string>
+    <string name="nav_history">Historial</string>
+</resources>

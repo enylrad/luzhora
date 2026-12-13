@@ -1,0 +1,32 @@
+<resources>
+    <string name="history_title">Price history</string>
+    <string name="history_refresh">Refresh history</string>
+    <string name="history_open_settings">Settings</string>
+    <string name="history_range_7d">7D</string>
+    <string name="history_range_30d">30D</string>
+    <string name="history_range_12m">12M</string>
+    <string name="history_range_all">Years</string>
+    <string name="history_error_offline">Price history unavailable offline</string>
+    <string name="history_retry">Retry</string>
+    <string name="history_trends_title">Are you paying more or less?</string>
+    <string name="history_trend_today_vs_30d">Today vs last 30 days</string>
+    <string name="history_trend_month_vs_last">This month vs previous month</string>
+    <string name="history_trend_year_vs_last">This year vs previous year</string>
+    <string name="history_evolution_title">Evolution (%1$s)</string>
+    <string name="history_range_average">Period average: %1$s</string>
+    <string name="history_cheapest_month">Cheapest month</string>
+    <string name="history_expensive_month">Most expensive month</string>
+    <string name="history_yearly_title">Yearly average (2021–2026)</string>
+    <string name="history_tariff_averages_title">Average by tariff period</string>
+    <string name="history_tariff_low">Off-peak</string>
+    <string name="history_tariff_medium">Standard</string>
+    <string name="history_tariff_high">Peak</string>
+    <string name="history_weekday_title">Average by day of week (€/kWh)</string>
+    <string name="weekday_mon">Mon</string>
+    <string name="weekday_tue">Tue</string>
+    <string name="weekday_wed">Wed</string>
+    <string name="weekday_thu">Thu</string>
+    <string name="weekday_fri">Fri</string>
+    <string name="weekday_sat">Sat</string>
+    <string name="weekday_sun">Sun</string>
+</resources>

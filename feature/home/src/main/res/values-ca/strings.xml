@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_open_settings">Configuració</string>
+    <string name="home_refresh">Actualitzar preus</string>
+    <string name="home_loading_price">Carregant preu PVPC…</string>
+    <string name="home_price_unavailable">Preu en directe no disponible sense connexió</string>
+    <string name="home_retry">Tornar a provar</string>
+    <string name="home_advice_good">Bon moment per consumir</string>
+    <string name="home_advice_average">Preu mitjà</string>
+    <string name="home_advice_expensive">Evita grans consums</string>
+    <string name="home_next_change">Següent: %1$s a les %2$s (en %3$s)</string>
+    <string name="home_best_upcoming_title">Millor hora restant avui</string>
+    <string name="home_today_chart_title">Preus d\'avui (24h)</string>
+    <string name="home_summary_min">Més barata</string>
+    <string name="home_summary_avg">Mitjana</string>
+    <string name="home_summary_max">Més cara</string>
+    <string name="home_summary_today">Avui</string>
+</resources>

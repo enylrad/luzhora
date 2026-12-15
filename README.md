@@ -1,7 +1,7 @@
 # Luzhora
 
 An Android app that shows Spain's current electricity tariff period (**Peak / Punta**,
-**Standard / Llana**, or **Off-peak / Valle**), live official **PVPC** hourly prices, and historical
+**Standard / Llana**, or **Off-peak / Valle**), live **PVPC** hourly prices, and historical
 price analytics from 2021 to today — with an always-up-to-date persistent notification.
 
 <table>
@@ -31,7 +31,7 @@ price analytics from 2021 to today — with an always-up-to-date persistent noti
 
 ## What it does
 
-- **Live official PVPC prices:** fetches Spain's daily 24-hour PVPC prices directly from Red
+- **Live PVPC prices:** fetches Spain's daily 24-hour PVPC prices published by Red
   Eléctrica de España (**ESIOS Archive 70**, public JSON without API keys), cached locally once per
   day so it works offline throughout the day.
 - **Instant clarity:** an original animated Compose `Canvas` energy orb reflects the active tariff
@@ -54,6 +54,15 @@ price analytics from 2021 to today — with an always-up-to-date persistent noti
   **CYM** (Ceuta & Melilla), system/light/dark themes, and English, Spanish, and Catalan (with
   Android 13+ per-app language settings).
 
+## Data sources
+
+Luzhora is an independent app. It does not represent any government entity and is not affiliated
+with Red Eléctrica, the CNMC or the Government of Spain. Its information comes from:
+
+- **PVPC prices:** [Red Eléctrica (ESIOS)](https://www.esios.ree.es/es/pvpc).
+- **Tariff periods:** [CNMC Circular 3/2020 (BOE)](https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066),
+  in Spanish.
+
 ## Privacy
 
 - **No accounts, no analytics, no ads.**
@@ -70,10 +79,10 @@ Kotlin and Jetpack Compose with Material 3, `minSdk` 24, targeting Android 17 (A
   `gradle/libs.versions.toml`.
 - **Pure Kotlin tariff engine:** `core:tariff` holds the tariff period and transition logic, fully
   unit-tested on the plain JVM.
-- **Official PVPC & history layer:** `core:prices` parses and caches daily ESIOS Archive 70 prices
+- **PVPC & history layer:** `core:prices` parses and caches daily ESIOS Archive 70 prices
   and the 2021–present historical dataset with `kotlinx.serialization` and DataStore.
 - **Automated daily history updates:** `.github/workflows/update-prices.yml` runs daily to append
-  new official ESIOS PVPC summaries to the orphan `data` branch.
+  new ESIOS PVPC summaries to the orphan `data` branch.
 - **Checked on every pull request:** unit tests (including `LocalizationTest` and
   `PriceHistoryAnalyzerTest`), `ktlintCheck`, Android Lint, and the debug build run in CI and in
   `.githooks/pre-push`.

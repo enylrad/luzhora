@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import es.enylrad.luzhora.core.designsystem.DataSourceNotice
+import es.enylrad.luzhora.core.designsystem.ExternalLink
 import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
 import es.enylrad.luzhora.core.preferences.TariffZone
 import es.enylrad.luzhora.core.preferences.ThemeMode
@@ -227,6 +228,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                         )
                         DataSourceNotice()
+                        ExternalLink(text = stringResource(R.string.settings_privacy_policy), url = PRIVACY_POLICY_URL)
                     }
                 }
             }
@@ -363,3 +365,4 @@ private val AboutSpacing = 4.dp
 private val CardCornerRadius = 16.dp
 private val CardElevation = 2.dp
 private const val SELECTION_ANIM_MS = 180
+private const val PRIVACY_POLICY_URL = "https://enylrad.github.io/luzhora/privacy.html"

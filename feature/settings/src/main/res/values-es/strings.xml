@@ -15,5 +15,4 @@
     <string name="settings_language_summary">Abrir los ajustes de idioma de Android para esta app</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_version">Versión %1$s</string>
-    <string name="settings_data_source">Datos oficiales PVPC de Red Eléctrica de España (ESIOS)</string>
 </resources>

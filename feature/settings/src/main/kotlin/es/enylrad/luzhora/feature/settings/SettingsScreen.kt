@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import es.enylrad.luzhora.core.designsystem.DataSourceNotice
 import es.enylrad.luzhora.core.designsystem.theme.LuzhoraTheme
 import es.enylrad.luzhora.core.preferences.TariffZone
 import es.enylrad.luzhora.core.preferences.ThemeMode
@@ -225,11 +226,7 @@ fun SettingsScreen(
                             text = stringResource(R.string.settings_version, appVersion),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Text(
-                            text = stringResource(R.string.settings_data_source),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        DataSourceNotice()
                     }
                 }
             }

@@ -2,4 +2,7 @@
     <string name="high">Tarifa: Punta</string>
     <string name="medium">Tarifa: Plana</string>
     <string name="low">Tarifa: Vall</string>
+    <string name="notice_independent_app">Luzhora és una app independent. No representa cap entitat pública ni està afiliada a Red Eléctrica, la CNMC o el Govern d\'Espanya.</string>
+    <string name="notice_price_source">Font dels preus PVPC: Red Eléctrica (esios.ree.es)</string>
+    <string name="notice_tariff_source">Font dels trams horaris: Circular 3/2020 de la CNMC (boe.es)</string>
 </resources>

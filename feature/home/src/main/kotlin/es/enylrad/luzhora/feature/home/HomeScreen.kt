@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import es.enylrad.luzhora.core.designsystem.DataSourceNotice
 import es.enylrad.luzhora.core.designsystem.TariffHighColor
 import es.enylrad.luzhora.core.designsystem.TariffLowColor
 import es.enylrad.luzhora.core.designsystem.TariffMediumColor
@@ -123,6 +124,8 @@ fun HomeScreen(
                 )
                 DailySummaryRow(state = state)
             }
+
+            DataSourceNotice()
         }
     }
 }

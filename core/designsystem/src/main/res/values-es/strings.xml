@@ -2,4 +2,7 @@
     <string name="high">Tarifa: Punta</string>
     <string name="medium">Tarifa: Llana</string>
     <string name="low">Tarifa: Valle</string>
+    <string name="notice_independent_app">Luzhora es una app independiente. No representa a ninguna entidad pública ni está afiliada a Red Eléctrica, la CNMC o el Gobierno de España.</string>
+    <string name="notice_price_source">Fuente de los precios PVPC: Red Eléctrica (esios.ree.es)</string>
+    <string name="notice_tariff_source">Fuente de los tramos horarios: Circular 3/2020 de la CNMC (boe.es)</string>
 </resources>

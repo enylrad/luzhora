@@ -2,4 +2,7 @@
     <string name="high">Tariff: Peak</string>
     <string name="medium">Tariff: Standard</string>
     <string name="low">Tariff: Off-peak</string>
+    <string name="notice_independent_app">Luzhora is an independent app. It does not represent any government entity and is not affiliated with Red Eléctrica, the CNMC or the Government of Spain.</string>
+    <string name="notice_price_source">PVPC price source: Red Eléctrica (esios.ree.es)</string>
+    <string name="notice_tariff_source">Tariff period source: CNMC Circular 3/2020 (boe.es)</string>
 </resources>

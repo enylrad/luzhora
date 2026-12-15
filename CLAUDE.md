@@ -61,6 +61,9 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
 - **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
   order (`data` / domain logic and tests → UI / screen). Independent changes go as separate pull
   requests against `develop`.
+- **`develop` takes squash merges only**, so a merged branch's commits aren't in `develop`'s
+  history and the next pull request of the stack shows them again. When one is merged, AI assistants
+  merge `develop` into the next branch, up the stack, and push; no branch is rebased.
 - **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
   why, how to review it, how it was tested, screenshots in light and dark for any visible change,
@@ -223,7 +226,7 @@ git config core.hooksPath .githooks
 ```
 
 **On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`.
+request, whatever its base, and on every push to `develop` and `master`.
 
 Before opening a pull request, `testDebugUnitTest`, `ktlintCheck`, `lintDebug` and `assembleDebug`
 must pass.

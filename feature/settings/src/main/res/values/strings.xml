@@ -15,5 +15,5 @@
     <string name="settings_language_summary">Open Android per-app language settings</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_data_source">Official PVPC data from Red Eléctrica de España (ESIOS)</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
 </resources>

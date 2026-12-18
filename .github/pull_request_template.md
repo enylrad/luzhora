@@ -21,7 +21,7 @@ Keep it reviewable in one sitting: one topic, about 400 hand-written lines. Dele
 
 ## Screenshots
 
-<!-- Any visible change: before and after, in light and dark. -->
+<!-- Only if the change shows: the screen in light and dark, with a before if it already existed. Otherwise delete this section. -->
 
 | | Before | After |
 | --- | --- | --- |

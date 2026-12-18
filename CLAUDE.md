@@ -58,17 +58,22 @@ Every pull request is read line by line, so it has to be reviewable in one sitti
   it.
 - **One topic per pull request.** Mechanical changes (formatting, renames, moves, version bumps)
   go in a pull request of their own.
-- **Splitting a feature:** stacked pull requests, each based on the previous branch and merged in
-  order (`data` / domain logic and tests → UI / screen). Independent changes go as separate pull
-  requests against `develop`.
+- **Stack only when needed:** a pull request is based on another one's branch only when it can't
+  build without it; anything else goes against `develop`, and what fits in one pull request isn't
+  split into a chain. A stack is merged in order: `data` / domain logic and tests
+  → UI / screen.
+- **`develop` takes squash merges only**, so a merged branch's commits aren't in `develop`'s
+  history and the next pull request of the stack shows them again. When one is merged, AI assistants
+  merge `develop` into the next branch, up the stack, and push; no branch is rebased.
 - **Every commit builds on its own** and does one thing; after review, changes go in as new commits.
 - **The description is the template** (`.github/pull_request_template.md`), filled in: what and
-  why, how to review it, how it was tested, screenshots in light and dark for any visible change,
+  why, how to review it, how it was tested, screenshots when the change shows,
   and the line for the release notes. Never `gh pr create --fill`.
 - **A new or changed screen or component carries its previews** in light and dark
   (`@PreviewLightDark`).
-- **A visible change carries screenshots:** any pull request that changes what a screen shows has
-  before and after, in light and dark, in its *Screenshots* table. `gh` can't upload images, so an
+- **Screenshots only when a change shows:** a pull request that changes what a screen shows carries
+  that screen in light and in dark in its *Screenshots* table, with a *before* only if the screen
+  already existed. Previews cover its other states. `gh` can't upload images, so an
   AI assistant takes them, opens the pull request as a draft and hands the files to the owner to
   drag into the table; it stays a draft until they are there.
 
@@ -223,7 +228,7 @@ git config core.hooksPath .githooks
 ```
 
 **On GitHub** the same checks run as CI (`.github/workflows/ci.yml`, job `checks`) on every pull
-request and push to `develop` and `master`.
+request, whatever its base, and on every push to `develop` and `master`.
 
 Before opening a pull request, `testDebugUnitTest`, `ktlintCheck`, `lintDebug` and `assembleDebug`
 must pass.

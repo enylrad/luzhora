@@ -59,7 +59,14 @@ fun Context.buildPriceNotification(
     }
 
     return NotificationCompat.Builder(this, channelId)
-        .setSmallIcon(R.drawable.ic_notification)
+        .apply {
+            if (priceEurPerKwh != null) {
+                setSmallIcon(createPriceStatusIcon(priceEurPerKwh))
+            } else {
+                setSmallIcon(R.drawable.ic_notification)
+            }
+        }
+        .setLargeIcon(createTariffOrbBitmap(this, period))
         .setContentTitle(title)
         .setContentIntent(contentIntent)
         .setPriority(NotificationCompat.PRIORITY_LOW)

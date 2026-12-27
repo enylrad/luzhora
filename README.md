@@ -85,7 +85,7 @@ Kotlin and Jetpack Compose with Material 3, `minSdk` 24, targeting Android 17 (A
   new ESIOS PVPC summaries to the orphan `data` branch.
 - **Checked on every pull request:** unit tests (including `LocalizationTest` and
   `PriceHistoryAnalyzerTest`), `ktlintCheck`, Android Lint, and the debug build run in CI and in
-  `.githooks/pre-push`.
+  `.githooks/pre-push`, which skips them when only documents change.
 
 Architecture, conventions, and release flow are documented in [CLAUDE.md](CLAUDE.md).
 

@@ -2,6 +2,29 @@
 # Refuses a push unless what develop must always hold passes: unit tests, ktlint, Android Lint and the
 # debug build.
 . "$(dirname "$0")/gradle.sh"
+
+# Whether everything has to be checked. Only a push of documents is spared, because the app is not built from them. What a
+# branch changes is counted from develop, which already passed every check. When in doubt, everything is checked: a tag, a
+# file among the sources, or not knowing what develop has.
+needs_everything() {
+    answer=0
+    while read -r _ local_commit remote_ref _; do
+        case "$remote_ref" in refs/heads/*) ;; *) return 0 ;; esac
+        from=$(git merge-base origin/develop "$local_commit" 2> /dev/null) || return 0
+        changed=$(git -c core.quotePath=false diff --name-only --no-renames "$from" "$local_commit") || return 0
+        [ -n "$changed" ] || return 0
+        echo "$changed" | grep -qvE '^docs/|\.md$' && return 0
+        echo "$changed" | grep -qE '(^|/)src/' && return 0
+        answer=1
+    done
+    return $answer
+}
+
+if ! needs_everything; then
+    echo "pre-push: only documents change, so there is nothing to build"
+    exit 0
+fi
+
 echo "pre-push: tests, ktlint, lint and the debug build"
 if ! gradle testDebugUnitTest :core:tariff:test ktlintCheck lintDebug :app:assembleDebug; then
     echo "pre-push: checks failed; nothing was pushed." >&2

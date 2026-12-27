@@ -221,7 +221,7 @@ export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"     # Git Bash
 
 **Git hooks** in `.githooks/` stop what would break `develop`: `pre-commit` runs `ktlintCheck`
 when Kotlin is staged, and `pre-push` runs the unit tests, `ktlintCheck`, `lintDebug` and
-`:app:assembleDebug`. Turn them on once per clone:
+`:app:assembleDebug`, unless only documents change. Turn them on once per clone:
 
 ```
 git config core.hooksPath .githooks
